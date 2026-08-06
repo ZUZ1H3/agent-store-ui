@@ -1,0 +1,58 @@
+.loading {
+  padding: var(--space-16) var(--space-6);
+  text-align: center;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.error {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-fill-subtle);
+  color: var(--color-text);
+  padding: var(--space-5);
+  font-size: var(--text-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+}
+
+.errorTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.errorHint {
+  color: var(--color-text-subtle);
+}
+
+.errorAction {
+  margin-top: var(--space-1-5);
+}
+
+.empty {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-16) var(--space-6);
+  text-align: center;
+}
+
+.emptyTitle {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-1-5);
+}
+
+.emptyHint {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.emptyAction {
+  margin-top: var(--space-5);
+  /* .empty는 text-align:center지만, 안의 버튼/메뉴는 실제로 가운데 배치해야 한다 */
+  display: flex;
+  justify-content: center;
+}

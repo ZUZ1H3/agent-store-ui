@@ -1,0 +1,60 @@
+.wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--white);
+  border: 1px solid var(--border-gray);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: var(--shadow-subtle);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--near-black);
+  margin-bottom: 4px;
+}
+
+.mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--purple);
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  font-size: 15px;
+}
+
+.sub {
+  font-size: 14px;
+  color: var(--silver-blue);
+  margin-bottom: 24px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.error {
+  border: 1px solid var(--border-gray);
+  border-radius: 10px;
+  background: var(--gray-subtle);
+  color: var(--near-black);
+  padding: 12px;
+  font-size: 14px;
+}

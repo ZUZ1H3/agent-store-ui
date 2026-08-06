@@ -1,0 +1,43 @@
+import { request } from '../../lib/http'
+
+/**
+ * 스킬은 zip 파일 자체가 본체다. 이름과 설명은 서버가 zip 안 SKILL.md의
+ * frontmatter에서 뽑으므로 관리자가 입력하지 않는다.
+ *
+ * @typedef {object} Skill
+ * @property {number} id
+ * @property {string} name
+ * @property {string | null} description
+ * @property {string | null} originalFileName
+ * @property {number | null} fileSize
+ * @property {string | null} zipHash
+ * @property {string | null} regDate
+ * @property {string | null} updatedAt
+ */
+
+/** @returns {Promise<Skill[]>} */
+export function listSkills() {
+  return request('/api/skill')
+}
+
+/**
+ * Content-Type은 브라우저가 boundary와 함께 자동으로 넣어야 하므로 직접 지정하지 않는다.
+ * 같은 키로 여러 번 append하면 서버의 List<MultipartFile>로 받아진다.
+ *
+ * @param {File[]} files
+ */
+export function uploadSkills(files) {
+  const body = new FormData()
+  for (const file of files) {
+    body.append('file', file)
+  }
+  return request('/api/admin/skill', { method: 'POST', body })
+}
+
+export function deleteSkill(id) {
+  return request(`/api/admin/skill/${id}`, { method: 'DELETE' })
+}
+
+export function skillDownloadUrl(name) {
+  return `/api/skill/${encodeURIComponent(name)}/download`
+}

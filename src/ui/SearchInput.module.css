@@ -1,0 +1,27 @@
+.wrap {
+  position: relative;
+  max-width: 320px;
+  width: 100%;
+}
+
+.input {
+  /* 오른쪽에 지우기 버튼 자리를 비워둔다 */
+  padding-right: var(--space-8);
+}
+
+.clear {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  color: var(--color-text-subtle);
+  font-size: var(--text-lg);
+  line-height: 1;
+  padding: var(--space-0-5) var(--space-1-5);
+  border-radius: var(--radius-xs);
+}
+
+.clear:hover {
+  color: var(--color-text);
+  background: var(--color-fill-subtle);
+}

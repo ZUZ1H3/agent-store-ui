@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    // JSDoc의 @typedef/@param을 에디터가 읽어 자동완성과 hover를 준다.
+    // checkJs는 켜지 않았다. React props에 타입 주석이 없는 곳이 많아 지금 켜면
+    // 실제 문제와 잡음이 섞여 나온다. TypeScript로 옮길 때 함께 켠다.
+    "checkJs": false,
+    "noEmit": true
+  },
+  "include": ["src"]
+}

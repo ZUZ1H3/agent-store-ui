@@ -1,0 +1,38 @@
+/* 아이콘 원본이 정사각형을 꽉 채우면 radius에 모서리가 잘려 보인다.
+   흰 박스 안쪽에 padding을 줘서 그림 자체는 잘리지 않게 한다. */
+.image,
+.fallback {
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.image {
+  padding: var(--space-1);
+  object-fit: contain;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.fallback {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+  display: grid;
+  place-items: center;
+  font-weight: var(--weight-bold);
+  font-size: var(--icon-text);
+}
+
+.md {
+  --icon-size: 40px;
+  --icon-text: var(--text-lg);
+}
+
+.lg {
+  --icon-size: 56px;
+  --icon-text: 24px;
+
+  border-radius: var(--radius-lg);
+  padding: var(--space-1-5);
+}

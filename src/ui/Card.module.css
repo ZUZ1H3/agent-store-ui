@@ -1,0 +1,143 @@
+.card {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-accent);
+}
+
+/* 카드 전체를 여는 클릭 영역.
+   이전에는 <article role="button">에 안쪽 버튼이 중첩되어 접근성 트리가 깨졌고
+   stopPropagation으로 클릭을 갈라야 했다. 지금은 이 오버레이가 텍스트 영역 위에만
+   놓이고 실제 버튼들은 z-index로 그 위에 있으므로, 중첩도 stopPropagation도 없다. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+/* 우측 상단 ⋮ 자리. 오버레이(z-index 1)보다 위에 있어야 자기 클릭을 받는다. */
+.menuSlot {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 2;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  /* 긴 이름이 아이콘을 밀어내지 않도록 */
+  min-width: 0;
+  /* 제목이 ⋮ 버튼 아래로 파고들지 않게 자리를 비운다 */
+  padding-right: var(--space-8);
+}
+
+.headText {
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+
+.subtitle {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  line-height: 1.33;
+}
+
+.tagline {
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+  /* 2줄로 자르고, 1줄짜리 소개문도 2줄 자리를 차지하게 한다.
+     이게 없으면 소개문 길이에 따라 아래 배지 줄의 높이가 카드마다 달라진다
+     (버튼은 margin-top:auto로 맞지만 배지는 어긋난다). */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(2 * var(--leading-relaxed) * 1em);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+
+/* ---------- 로딩 자리표시 ---------- */
+/* 실제 카드와 같은 격자·같은 골격으로 그려서, 데이터가 도착할 때 레이아웃이 튀지 않게 한다. */
+.skeletonLine {
+  background: var(--color-fill-subtle);
+  border-radius: var(--radius-xs);
+  animation: pulse 1.4s var(--ease-standard) infinite;
+}
+
+.skeletonIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+}
+
+.skeletonStack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.skeletonTitle {
+  width: 60%;
+  height: 14px;
+}
+
+.skeletonSub {
+  width: 35%;
+  height: 10px;
+}
+
+/* 소개문 2줄 자리 */
+.skeletonBody {
+  height: calc(2 * var(--leading-relaxed) * var(--text-sm));
+}
+
+.skeletonMeta {
+  width: 45%;
+  height: 18px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonLine {
+    animation: none;
+  }
+}

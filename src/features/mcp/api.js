@@ -1,0 +1,47 @@
+import { json, request } from '../../lib/http'
+
+const BASE = '/api/admin/catalog'
+
+/** @returns {Promise<import('./types').CatalogEntry[]>} */
+export function listCatalog() {
+  return request(BASE)
+}
+
+export function createCatalogEntry(payload) {
+  return request(BASE, json('POST', payload))
+}
+
+/** MCP 서버 URL만으로 툴 목록/버전/설명/아이콘/OAuth 설정을 자동 조회한다. 실패해도 폼은 그대로 수동 입력 가능. */
+export function discoverMcp(serverUrl) {
+  return request(`${BASE}/discover`, json('POST', { serverUrl }))
+}
+
+// 서버의 수정 API는 name을 무시한다(연결 키라서). 화면에서도 잠가둔다.
+export function updateCatalogEntry(id, payload) {
+  return request(`${BASE}/${id}`, json('PUT', payload))
+}
+
+export function deleteCatalogEntry(id) {
+  return request(`${BASE}/${id}`, { method: 'DELETE' })
+}
+
+/**
+ * STDIO MCP 번들(.mcpb/.dxt) 업로드. name/description/version 등은 zip 안 manifest.json에서
+ * 서버가 직접 뽑는다.
+ *
+ * Content-Type은 브라우저가 boundary와 함께 자동으로 넣어야 하므로 직접 지정하지 않는다.
+ * 같은 키로 여러 번 append하면 서버의 List<MultipartFile>로 받아진다.
+ *
+ * @param {File[]} files
+ */
+export function uploadMcpBundles(files) {
+  const body = new FormData()
+  for (const file of files) {
+    body.append('file', file)
+  }
+  return request(`${BASE}/bundle`, { method: 'POST', body })
+}
+
+export function mcpBundleDownloadUrl(name) {
+  return `/api/catalog/${encodeURIComponent(name)}/download-bundle`
+}

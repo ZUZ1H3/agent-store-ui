@@ -1,0 +1,132 @@
+/* 디자인 토큰. 이 파일과 base.css만 전역이며, 그건 의도한 것이다.
+   컴포넌트 스타일은 각자 *.module.css에 격리되어 있다.
+
+   원시값(--purple, --near-black …)은 팔레트고, 그 아래 의미 별칭(--color-accent,
+   --color-text …)이 실제로 쓰이는 이름이다. 컴포넌트는 의미 별칭만 참조한다.
+   테마를 바꿀 때 별칭의 대입만 갈아끼우면 되고 호출부는 손대지 않는다. */
+:root {
+  /* ---------- 팔레트 ---------- */
+  --purple: #7132f5;
+  --purple-dark: #5741d8;
+  --purple-deep: #5b1ecf;
+  --purple-subtle: rgba(133, 91, 251, 0.16);
+
+  --near-black: #101114;
+  --cool-gray: #686b82;
+  --silver-blue: #9497a9;
+  --white: #ffffff;
+  --border-gray: #dedee5;
+  --gray-subtle: rgba(148, 151, 169, 0.08);
+
+  --green: #149e61;
+  --green-bg: rgba(20, 158, 97, 0.16);
+  --green-dark: #026b3f;
+  --red: #d92d20;
+  --red-bg: rgba(217, 45, 32, 0.12);
+  --red-dark: #a4231a;
+  --slate-fill: rgba(104, 107, 130, 0.12);
+  --slate-text: #484b5e;
+
+  /* ---------- 의미 별칭 ---------- */
+  --color-bg: var(--white);
+  --color-surface: var(--white);
+
+  --color-text: var(--near-black);
+  --color-text-muted: var(--cool-gray);
+  --color-text-subtle: var(--silver-blue);
+
+  --color-border: var(--border-gray);
+
+  /* accent는 세 단계다: 기본 / hover(더 진하게) / 외곽선용(대비 확보) */
+  --color-accent: var(--purple);
+  --color-accent-hover: var(--purple-deep);
+  --color-accent-line: var(--purple-dark);
+  --color-accent-subtle: var(--purple-subtle);
+
+  --color-fill-subtle: var(--gray-subtle);
+  --color-fill-muted: var(--slate-fill);
+  --color-on-fill-muted: var(--slate-text);
+
+  --color-success-bg: var(--green-bg);
+  --color-success-text: var(--green-dark);
+
+  /* 되돌릴 수 없는 동작(삭제)에만 쓴다. 아껴 쓸수록 경고로 읽힌다. */
+  --color-danger: var(--red);
+  --color-danger-bg: var(--red-bg);
+  --color-danger-text: var(--red-dark);
+
+  --color-overlay: rgba(16, 17, 20, 0.4);
+
+  /* ---------- 타이포 ---------- */
+  /* Kraken 전용 폰트는 없으므로 폴백 체인을 그대로 쓴다 */
+  --font-display: 'IBM Plex Sans', Helvetica, Arial, sans-serif;
+  --font-ui: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 15px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 22px;
+  --text-3xl: 28px;
+  --text-4xl: 36px;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.25;
+  --leading-normal: 1.38;
+  --leading-relaxed: 1.43;
+  --leading-loose: 1.6;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.5px;
+
+  /* ---------- 여백 (4px 기준) ---------- */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---------- 모서리 ---------- */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ---------- 높낮이 ---------- */
+  /* 그림자는 속삭이는 수준으로 유지한다 */
+  --shadow-micro: rgba(16, 24, 40, 0.04) 0px 1px 4px;
+  --shadow-subtle: rgba(0, 0, 0, 0.03) 0px 4px 24px;
+  --shadow-accent: rgba(113, 50, 245, 0.08) 0px 6px 24px;
+  --shadow-modal: rgba(0, 0, 0, 0.12) 0px 12px 48px;
+
+  --ring-accent: 0 0 0 3px var(--color-accent-subtle);
+
+  --z-topbar: 10;
+  --z-dropdown: 50;
+  --z-modal: 100;
+  --z-toast: 200;
+
+  /* ---------- 모션 ---------- */
+  --motion-fast: 0.12s;
+  --ease-standard: ease;
+
+  /* ---------- 레이아웃 ---------- */
+  --layout-max: 1280px;
+  --topbar-height: 56px;
+}

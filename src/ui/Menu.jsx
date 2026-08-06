@@ -1,0 +1,149 @@
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
+import s from './Menu.module.css'
+
+/** 항목을 누르면 메뉴가 닫혀야 하므로, 닫기 함수를 아래로 내려준다. */
+const CloseContext = createContext(() => {})
+
+const ITEM_SELECTOR = '[role="menuitem"]'
+
+/**
+ * 카드 우측 상단의 ⋮ 버튼과 그 메뉴.
+ * 동작 버튼을 카드에 늘어놓으면 시선을 뺏기고 투박해서, 여기로 접어 넣는다.
+ *
+ * @param {object} props
+ * @param {string} [props.label] 기본 ⋮ 트리거의 접근성 이름
+ * @param {(props: object) => React.ReactNode} [props.trigger]
+ *   ⋮ 대신 다른 트리거를 쓸 때. 받은 props를 그대로 넘겨야 aria와 초점 처리가 유지된다.
+ *   (React 19에서는 ref도 일반 prop이라 함께 전달된다)
+ * @param {boolean} [props.wide] 항목에 description이 붙어 넓은 자리가 필요할 때
+ */
+export default function Menu({ label = '더 보기', trigger, wide, children }) {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef(null)
+  const triggerRef = useRef(null)
+  const popoverRef = useRef(null)
+  const menuId = useId()
+
+  const close = (returnFocus) => {
+    setOpen(false)
+    if (returnFocus) triggerRef.current?.focus()
+  }
+
+  // 열렸을 때만 바깥 클릭과 키보드를 듣는다
+  useEffect(() => {
+    if (!open) return
+
+    const onPointerDown = (e) => {
+      if (!wrapRef.current?.contains(e.target)) setOpen(false)
+    }
+
+    const onKeyDown = (e) => {
+      const items = [...(popoverRef.current?.querySelectorAll(ITEM_SELECTOR) ?? [])]
+      const index = items.indexOf(document.activeElement)
+
+      if (e.key === 'Escape') {
+        // 카드 뒤에 모달이 있어도 메뉴만 닫히게 한다
+        e.stopPropagation()
+        close(true)
+        return
+      }
+      if (e.key === 'Tab') {
+        setOpen(false)
+        return
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const step = e.key === 'ArrowDown' ? 1 : -1
+        items.at((index + step + items.length) % items.length)?.focus()
+      }
+    }
+
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  // 열면 첫 항목으로 초점을 옮겨, 키보드만으로도 바로 고를 수 있게 한다
+  useEffect(() => {
+    if (open) popoverRef.current?.querySelector(ITEM_SELECTOR)?.focus()
+  }, [open])
+
+  const triggerProps = {
+    ref: triggerRef,
+    'aria-haspopup': 'menu',
+    'aria-expanded': open,
+    'aria-controls': open ? menuId : undefined,
+    onClick: () => setOpen((prev) => !prev),
+  }
+
+  return (
+    <div className={s.wrap} ref={wrapRef}>
+      {trigger ? (
+        // 글로 이름이 보이는 트리거는 aria-label을 붙이지 않는다(중복 이름이 된다)
+        trigger(triggerProps)
+      ) : (
+        <button type="button" className={s.trigger} aria-label={label} {...triggerProps}>
+          {/* 글리프(⋮)는 폰트에 따라 크기가 들쭉날쭉해서 도형으로 그린다 */}
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="3" r="1.5" fill="currentColor" />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="8" cy="13" r="1.5" fill="currentColor" />
+          </svg>
+        </button>
+      )}
+
+      {open && (
+        <div
+          ref={popoverRef}
+          id={menuId}
+          className={[s.popover, wide && s.popoverWide].filter(Boolean).join(' ')}
+          role="menu"
+        >
+          <CloseContext.Provider value={close}>{children}</CloseContext.Provider>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * @param {object} props
+ * @param {boolean} [props.danger] 되돌릴 수 없는 동작
+ * @param {string} [props.description] 선택지를 고르기 전에 차이를 알려줘야 할 때 쓰는 한 줄 설명
+ * @param {'button'|'a'} [props.as] 다운로드처럼 링크여야 하는 항목은 'a'
+ */
+export function MenuItem({
+  onClick,
+  danger,
+  description,
+  as: Tag = 'button',
+  children,
+  ...rest
+}) {
+  const close = useContext(CloseContext)
+
+  return (
+    <Tag
+      role="menuitem"
+      className={[s.item, danger && s.danger, description && s.itemStacked]
+        .filter(Boolean)
+        .join(' ')}
+      {...(Tag === 'button' ? { type: 'button' } : null)}
+      onClick={(e) => {
+        close()
+        onClick?.(e)
+      }}
+      {...rest}
+    >
+      {children}
+      {description && <span className={s.itemDescription}>{description}</span>}
+    </Tag>
+  )
+}
+
+export function MenuSeparator() {
+  return <div className={s.separator} role="separator" />
+}
