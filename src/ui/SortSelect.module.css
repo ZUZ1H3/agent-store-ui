@@ -1,0 +1,3 @@
+.trigger {
+  composes: control from './Control.module.css';
+}

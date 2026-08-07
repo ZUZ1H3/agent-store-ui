@@ -119,7 +119,6 @@
 
   /* ---------- 높낮이 ---------- */
   /* 그림자는 속삭이는 수준으로 유지한다 */
-  --shadow-micro: rgba(16, 24, 40, 0.04) 0px 1px 4px;
   --shadow-subtle: rgba(0, 0, 0, 0.03) 0px 4px 24px;
   --shadow-accent: rgba(113, 50, 245, 0.08) 0px 6px 24px;
   --shadow-modal: rgba(0, 0, 0, 0.12) 0px 12px 48px;
@@ -139,4 +138,10 @@
   /* ---------- 레이아웃 ---------- */
   --layout-max: 1280px;
   --topbar-height: 56px;
+
+  /* 입력·select·필터 버튼이 한 줄에 섰을 때 네모 크기가 어긋나지 않게, 높이를
+     브라우저 기본 padding에 맡기지 않고 여기서 명시한다. */
+  --control-height: 38px;
+  --control-padding-x: var(--space-3);
+  --control-font: var(--text-sm);
 }

@@ -1,4 +1,4 @@
-import { Button, Menu, MenuItem, MenuSeparator } from '../../ui'
+import { Button, Chevron, Menu, MenuItem, MenuSeparator } from '../../ui'
 
 /**
  * MCP 등록 진입점. 경로가 둘(원격 URL / STDIO 번들)인데 버튼을 둘로 나누면
@@ -16,16 +16,7 @@ export default function McpAddMenu({ onUrl, onBundle }) {
       trigger={(triggerProps) => (
         <Button {...triggerProps}>
           MCP 추가
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-            <path
-              d="M2.5 4.5 6 8l3.5-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Chevron />
         </Button>
       )}
     >

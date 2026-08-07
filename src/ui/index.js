@@ -11,7 +11,17 @@ export {
   CardMenu,
   CardTagline,
 } from './Card'
-export { default as Menu, MenuItem, MenuSeparator } from './Menu'
+export { default as Chevron } from './Chevron'
+export {
+  default as Menu,
+  MenuCheckboxItem,
+  MenuGroupTitle,
+  MenuItem,
+  MenuRadioItem,
+  MenuSeparator,
+} from './Menu'
+export { default as FilterMenu } from './FilterMenu'
+export { default as SortSelect } from './SortSelect'
 export { default as EntityIcon } from './EntityIcon'
 export { default as Field, FieldGrid, FieldRow, FieldSection, Hint } from './Field'
 export { default as Modal } from './Modal'
