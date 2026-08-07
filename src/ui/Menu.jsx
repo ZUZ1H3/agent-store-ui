@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useAnchoredPosition } from '../hooks/useAnchoredPosition'
 import s from './Menu.module.css'
 
 /** 항목을 누르면 메뉴가 닫혀야 하므로, 닫기 함수를 아래로 내려준다. */
@@ -24,6 +26,7 @@ export default function Menu({ label = '더 보기', trigger, wide, children }) 
   const popoverRef = useRef(null)
   const menuId = useId()
 
+  const position = useAnchoredPosition(triggerRef, popoverRef, open)
   const close = (returnFocus) => {
     setOpen(false)
     if (returnFocus) triggerRef.current?.focus()
@@ -34,7 +37,10 @@ export default function Menu({ label = '더 보기', trigger, wide, children }) 
     if (!open) return
 
     const onPointerDown = (e) => {
-      if (!wrapRef.current?.contains(e.target)) setOpen(false)
+      // 팝오버는 body로 portal되어 wrap 밖에 있으므로 둘 다 확인한다
+      const inside =
+        wrapRef.current?.contains(e.target) || popoverRef.current?.contains(e.target)
+      if (!inside) setOpen(false)
     }
 
     const onKeyDown = (e) => {
@@ -95,16 +101,21 @@ export default function Menu({ label = '더 보기', trigger, wide, children }) 
         </button>
       )}
 
-      {open && (
-        <div
-          ref={popoverRef}
-          id={menuId}
-          className={[s.popover, wide && s.popoverWide].filter(Boolean).join(' ')}
-          role="menu"
-        >
-          <CloseContext.Provider value={close}>{children}</CloseContext.Provider>
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            id={menuId}
+            className={[s.popover, wide && s.popoverWide].filter(Boolean).join(' ')}
+            role="menu"
+            // 좌표는 화면 상황에 따라 매번 달라지므로 계산해 넣는다.
+            // 계산이 끝나기 전 한 프레임 동안 엉뚱한 자리에 번쩍이지 않게 감춰둔다.
+            style={position ?? { position: 'fixed', visibility: 'hidden' }}
+          >
+            <CloseContext.Provider value={close}>{children}</CloseContext.Provider>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

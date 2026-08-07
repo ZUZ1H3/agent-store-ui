@@ -127,8 +127,9 @@
   --ring-accent: 0 0 0 3px var(--color-accent-subtle);
 
   --z-topbar: 10;
-  --z-dropdown: 50;
   --z-modal: 100;
+  /* 드롭다운은 모달보다 위다. 모달 안에서 열려도 가려지지 않아야 한다. */
+  --z-dropdown: 150;
   --z-toast: 200;
 
   /* ---------- 모션 ---------- */
