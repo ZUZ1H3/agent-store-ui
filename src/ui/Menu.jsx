@@ -6,7 +6,8 @@ import s from './Menu.module.css'
 /** 항목을 누르면 메뉴가 닫혀야 하므로, 닫기 함수를 아래로 내려준다. */
 const CloseContext = createContext(() => {})
 
-const ITEM_SELECTOR = '[role="menuitem"]'
+const ITEM_SELECTOR =
+  '[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]'
 
 /**
  * 카드 우측 상단의 ⋮ 버튼과 그 메뉴.
@@ -25,8 +26,8 @@ export default function Menu({ label = '더 보기', trigger, wide, children }) 
   const triggerRef = useRef(null)
   const popoverRef = useRef(null)
   const menuId = useId()
-
   const position = useAnchoredPosition(triggerRef, popoverRef, open)
+
   const close = (returnFocus) => {
     setOpen(false)
     if (returnFocus) triggerRef.current?.focus()
@@ -130,6 +131,7 @@ export function MenuItem({
   onClick,
   danger,
   description,
+  keepOpen,
   as: Tag = 'button',
   children,
   ...rest
@@ -144,7 +146,7 @@ export function MenuItem({
         .join(' ')}
       {...(Tag === 'button' ? { type: 'button' } : null)}
       onClick={(e) => {
-        close()
+        if (!keepOpen) close()
         onClick?.(e)
       }}
       {...rest}
@@ -153,6 +155,84 @@ export function MenuItem({
       {description && <span className={s.itemDescription}>{description}</span>}
     </Tag>
   )
+}
+
+/**
+ * 여러 개를 켜고 끄는 항목. 고를 때마다 닫히면 쓸 수 없으므로 메뉴를 열어둔다.
+ *
+ * @param {object} props
+ * @param {boolean} props.checked
+ * @param {(next: boolean) => void} props.onChange
+ */
+export function MenuCheckboxItem({ checked, onChange, children }) {
+  return (
+    <button
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      className={`${s.item} ${s.itemCheckbox}`}
+      onClick={() => onChange(!checked)}
+    >
+      <CheckIcon checked={checked} />
+      {children}
+    </button>
+  )
+}
+
+/**
+ * 하나만 고르는 항목. 고르면 더 볼 게 없으므로 메뉴를 닫는다.
+ * (여러 개를 켜고 끄는 MenuCheckboxItem과 달리)
+ *
+ * @param {object} props
+ * @param {boolean} props.checked
+ * @param {() => void} props.onSelect
+ */
+export function MenuRadioItem({ checked, onSelect, children }) {
+  const close = useContext(CloseContext)
+
+  return (
+    <button
+      type="button"
+      role="menuitemradio"
+      aria-checked={checked}
+      className={`${s.item} ${s.itemCheckbox}`}
+      onClick={() => {
+        close()
+        onSelect()
+      }}
+    >
+      <CheckIcon checked={checked} />
+      {children}
+    </button>
+  )
+}
+
+/** 체크가 없을 때도 자리를 차지해야 글자가 좌우로 흔들리지 않는다 */
+function CheckIcon({ checked }) {
+  return (
+    <svg
+      className={checked ? s.check : s.checkHidden}
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M2.5 7.5 5.5 10.5 11.5 4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** 메뉴 안에서 항목 묶음의 제목. 항목이 아니므로 초점을 받지 않는다. */
+export function MenuGroupTitle({ children }) {
+  return <div className={s.groupTitle}>{children}</div>
 }
 
 export function MenuSeparator() {
