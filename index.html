@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="16x16" href="/deep-cowork-favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--
+      Pretendard. 한글 11,172자를 unicode-range로 쪼갠 동적 서브셋이라
+      화면에 실제로 쓰인 글자 청크만 내려받는다.
+
+      외부 망이 막힌 고객사 환경에서는 이 요청이 실패하고, 그때는 tokens.css의
+      폴백(맑은 고딕 / Apple SD Gothic Neo)으로 그려진다. 화면은 그대로 동작한다.
+      jsDelivr가 파일을 그때그때 생성하므로 integrity(SRI)는 붙이지 않는다.
+    -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
     <title>Deep Cowork Agent Store</title>
   </head>
   <body>

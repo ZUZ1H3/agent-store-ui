@@ -35,10 +35,18 @@
   gap: var(--space-1);
 }
 
+/* 'MCP'는 라틴 글꼴에서, '스킬'·'고객사'는 한글 대체 글꼴에서 그려진다.
+   두 글꼴의 세로 지표(ascent/descent)가 달라서, 베이스라인에 맡기면 라틴 쪽 글자만
+   떠 보인다. 높이를 고정하고 상자 기준으로 가운데 맞춰 글꼴 차이를 흡수한다. */
 .navItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  line-height: 1;
   background: transparent;
   color: var(--color-text-muted);
-  padding: var(--space-1-5) var(--space-3-5);
+  padding: 0 var(--space-3-5);
   font-family: var(--font-ui);
   font-size: var(--text-md);
   font-weight: var(--weight-medium);

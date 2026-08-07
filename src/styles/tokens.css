@@ -58,9 +58,18 @@
   --color-overlay: rgba(16, 17, 20, 0.4);
 
   /* ---------- 타이포 ---------- */
-  /* Kraken 전용 폰트는 없으므로 폴백 체인을 그대로 쓴다 */
-  --font-display: 'IBM Plex Sans', Helvetica, Arial, sans-serif;
-  --font-ui: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* 한글과 라틴을 한 글꼴에서 그리는 것이 이 스택의 목적이다.
+     한글 없는 글꼴을 앞에 두면 'MCP'는 라틴 글꼴에서, '스킬'은 OS 대체 한글 글꼴에서
+     그려지고, 두 글꼴의 세로 지표가 달라 같은 줄에서도 글자가 어긋나 보인다.
+
+     Pretendard는 index.html에서 CDN으로 받는다. 외부 망이 막혀 못 받으면 뒤쪽으로
+     내려가는데, 그 둘도 한글과 라틴을 모두 갖고 있어(macOS / Windows) 정렬은 유지된다. */
+  --font-ui: 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR',
+    sans-serif;
+
+  /* 제목에 다른 글꼴을 넣으면 한글이 없어 다시 섞인다.
+     제목의 구분은 글꼴이 아니라 크기·굵기·자간이 맡는다. */
+  --font-display: var(--font-ui);
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --text-xs: 12px;
