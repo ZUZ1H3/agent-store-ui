@@ -22,6 +22,8 @@ export default defineConfig({
     // agent-store의 정적 리소스 폴더로 빌드한다. 배포 시 agent-store만 띄우면 UI까지 함께 열리고,
     // 같은 출처가 되므로 프록시도 필요 없어진다.
     outDir: '../agent-store/src/main/resources/static',
-    emptyOutDir: false,
+    // true로 매 빌드 전에 비워야 파일명이 해시로 바뀌는 이전 빌드 산출물이 쌓이지 않는다.
+    // public/(파비콘·로고)은 빌드마다 다시 복사되므로 지워져도 문제없다.
+    emptyOutDir: true,
   },
 })
