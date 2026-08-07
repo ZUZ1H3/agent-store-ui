@@ -1,10 +1,12 @@
 .page {
   max-width: var(--layout-max);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-6) var(--space-16);
+  padding: var(--space-12) var(--space-6) var(--space-16);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  /* 기본 간격은 좁게 두고, 아래 .head가 자기 밑에만 큰 여백을 만든다.
+     툴바는 목록을 다루는 도구라 목록에 붙어 있어야 한 묶음으로 읽힌다. */
+  gap: var(--space-4);
 }
 
 .head {
@@ -12,6 +14,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
+  /* 제목 묶음과 목록은 서로 다른 층이므로 확실히 떼어놓는다 (gap 16 + 32 = 48px) */
+  margin-bottom: var(--space-8);
 }
 
 /* action을 반드시 이 그룹으로 감싼다. 감싸지 않고 펼치면 버튼이 여러 개일 때
@@ -47,15 +51,18 @@
   color: var(--color-text-subtle);
   font-size: var(--text-sm);
   line-height: var(--leading-relaxed);
-  margin-top: var(--space-1-5);
+  margin-top: var(--space-2);
+  /* 한 줄이 너무 길게 늘어지지 않게 한다 */
+  max-width: 72ch;
 }
 
 @media (max-width: 640px) {
   .page {
-    padding: var(--space-6) var(--space-4) var(--space-12);
+    padding: var(--space-8) var(--space-4) var(--space-12);
   }
   .head {
     flex-direction: column;
+    margin-bottom: var(--space-5);
   }
   .head h1 {
     font-size: var(--text-3xl);
