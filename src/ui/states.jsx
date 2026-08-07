@@ -4,8 +4,13 @@ import s from './states.module.css'
 /* 목록의 세 가지 비어 있는 상태. 페이지마다 문구가 다르므로 한 덩어리 컴포넌트로
    묶지 않고 작은 조각으로 나눠, 페이지가 직접 조합하게 한다. */
 
-export function Loading({ label = '불러오는 중…' }) {
-  return <div className={s.loading}>{label}</div>
+/**
+ * @param {object} props
+ * @param {string} [props.label]
+ * @param {boolean} [props.compact] 모달 안처럼 좁은 자리용
+ */
+export function Loading({ label = '불러오는 중…', compact }) {
+  return <div className={[s.loading, compact && s.compact].filter(Boolean).join(' ')}>{label}</div>
 }
 
 /**

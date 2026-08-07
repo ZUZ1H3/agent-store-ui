@@ -1,0 +1,63 @@
+/* 고객사 화면 전용 스타일.
+   이전에는 이 값들이 컴포넌트 안 인라인 style에 흩어져 있었고, 존재하지 않는
+   토큰(--color-muted, --color-surface-muted)을 폴백과 함께 참조해서 팔레트에 없는
+   회색으로 그려지고 있었다. */
+
+.lastAccess {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  line-height: 1.33;
+}
+
+/* 발급 직후 한 번만 보여주는 API 키 */
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2-5) var(--space-3);
+  background: var(--color-fill-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.keyValue {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  word-break: break-all;
+}
+
+/* 활동 이력은 모달을 연 뒤에 따로 불러온다. 자리를 미리 잡아두지 않으면
+   불러오는 중 → 내용 사이에 높이가 바뀌고, 모달이 세로 가운데 정렬이라 튄다. */
+.activityArea {
+  min-height: 108px;
+}
+
+.activityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+
+.activityItem {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.activityItem:last-child {
+  border-bottom: none;
+}
+
+.activityTime {
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
+.activityEmpty {
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+}

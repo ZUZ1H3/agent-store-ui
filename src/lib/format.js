@@ -22,3 +22,21 @@ export function blankToNull(value) {
   const trimmed = (value ?? '').trim()
   return trimmed === '' ? null : trimmed
 }
+
+/**
+ * 서버가 주는 LocalDateTime 문자열(타임존 없음)을 화면 표시용으로.
+ * @param {string | null | undefined} value
+ * @returns {string} 값이 없으면 '-'
+ */
+export function formatDateTime(value) {
+  if (!value) return '-'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleString('ko-KR', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}

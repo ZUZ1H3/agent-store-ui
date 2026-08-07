@@ -5,6 +5,12 @@
   font-size: var(--text-sm);
 }
 
+/* 모달 안처럼 좁은 자리에서 쓴다. 페이지용 여백을 그대로 쓰면 덩어리가 커서,
+   내용이 도착할 때 높이가 크게 줄며 모달이 튄다. */
+.compact {
+  padding: var(--space-4) var(--space-3);
+}
+
 .error {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);

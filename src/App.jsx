@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import CustomerPage from './features/customer/CustomerPage'
 import { fetchMe, logout } from './features/auth/api'
 import LoginPage from './features/auth/LoginPage'
 import McpPage from './features/mcp/McpPage'
@@ -10,6 +11,7 @@ import { Loading, ToastProvider } from './ui'
 const MENUS = [
   { key: 'skill', label: '스킬', Page: SkillPage },
   { key: 'mcp', label: 'MCP', Page: McpPage },
+  { key: 'customer', label: 'API 키', Page: CustomerPage },
 ]
 
 const ROUTES = MENUS.map((menu) => menu.key)
