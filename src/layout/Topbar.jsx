@@ -13,7 +13,8 @@ export default function Topbar({ menus, current, onNavigate, username, onLogout 
   return (
     <header className={s.topbar}>
       <div className={s.logo}>
-        <span className={s.logoMark}>A</span>
+        {/* 글자로 이미 'Deep Cowork Agent'를 읽어주므로 로고는 장식으로 둔다 */}
+        <img className={s.logoMark} src="/deep-cowork.png" alt="" />
         Deep Cowork Agent
       </div>
 

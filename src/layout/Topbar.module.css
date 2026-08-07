@@ -26,12 +26,8 @@
 .logoMark {
   width: 24px;
   height: 24px;
-  border-radius: var(--radius-xs);
-  background: var(--color-accent);
-  display: grid;
-  place-items: center;
-  color: var(--white);
-  font-size: 13px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .nav {
