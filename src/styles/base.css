@@ -7,6 +7,10 @@
 }
 
 html {
+  /* 스크롤바 자리를 항상 비워둔다. 이게 없으면 필터로 목록이 줄어 스크롤바가
+     사라질 때 내용 폭이 넓어지면서 화면 전체가 움찔한다.
+     모달을 열 때 body의 overflow를 잠그는 경우도 같은 이유로 함께 해결된다. */
+  scrollbar-gutter: stable;
   font: var(--weight-regular) var(--text-base) / var(--leading-normal) var(--font-ui);
   color: var(--color-text);
   background: var(--color-bg);
