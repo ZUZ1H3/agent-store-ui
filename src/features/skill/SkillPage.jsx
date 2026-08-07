@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useAsyncResource } from '../../hooks/useAsyncResource'
 import Page from '../../layout/Page'
 import { matchesQuery } from '../../lib/search'
+import { DEFAULT_SORT, SORT_OPTIONS, sortEntries } from '../../lib/sort'
 import {
   Button,
   CardGrid,
@@ -9,6 +10,7 @@ import {
   EmptyState,
   ErrorState,
   SearchInput,
+  SortSelect,
   useToast,
 } from '../../ui'
 import { deleteSkill, listSkills, uploadSkills } from './api'
@@ -20,13 +22,14 @@ export default function SkillPage() {
   const { data: entries, loading, error, reload } = useAsyncResource(listSkills, [])
   const toast = useToast()
   const [query, setQuery] = useState('')
+  const [sortKey, setSortKey] = useState(DEFAULT_SORT)
   const [uploadOpen, setUploadOpen] = useState(false)
   const [detail, setDetail] = useState(null)
 
-  const visible = useMemo(
-    () => entries.filter((entry) => matchesQuery(query, entry.name, entry.description)),
-    [entries, query],
-  )
+  const visible = useMemo(() => {
+    const matched = entries.filter((entry) => matchesQuery(query, entry.name, entry.description))
+    return sortEntries(matched, sortKey)
+  }, [entries, query, sortKey])
 
   // 일부만 실패할 수 있어 결과를 모달에 그대로 넘긴다. 모달은 결과 화면을 보여주고
   // 사용자가 닫을 때까지 열려 있으므로 여기서 닫지 않는다.
@@ -63,7 +66,10 @@ export default function SkillPage() {
       action={<Button onClick={() => setUploadOpen(true)}>스킬 추가</Button>}
       toolbar={
         hasEntries && (
-          <SearchInput value={query} onChange={setQuery} placeholder="이름 · 설명 검색" />
+          <>
+            <SearchInput value={query} onChange={setQuery} placeholder="이름 · 설명 검색" />
+            <SortSelect value={sortKey} onChange={setSortKey} options={SORT_OPTIONS} />
+          </>
         )
       }
     >

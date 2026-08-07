@@ -24,7 +24,7 @@ export default function Page({ title, description, count, action, toolbar, child
         {action && <div className={s.actions}>{action}</div>}
       </div>
 
-      {toolbar}
+      {toolbar && <div className={s.toolbar}>{toolbar}</div>}
 
       {children}
     </main>

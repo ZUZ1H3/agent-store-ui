@@ -2,13 +2,16 @@ import { useMemo, useState } from 'react'
 import { useAsyncResource } from '../../hooks/useAsyncResource'
 import Page from '../../layout/Page'
 import { matchesQuery } from '../../lib/search'
+import { DEFAULT_SORT, SORT_OPTIONS, sortEntries } from '../../lib/sort'
 import {
   Button,
   CardGrid,
   CardGridSkeleton,
   EmptyState,
   ErrorState,
+  FilterMenu,
   SearchInput,
+  SortSelect,
   useToast,
 } from '../../ui'
 import {
@@ -28,18 +31,33 @@ export default function McpPage() {
   const { data: entries, loading, error, reload } = useAsyncResource(listCatalog, [])
   const toast = useToast()
   const [query, setQuery] = useState('')
+  // 빈 배열 = 전체. 아무것도 고르지 않은 상태가 곧 필터 없음이다.
+  const [transports, setTransports] = useState([])
+  const [authTypes, setAuthTypes] = useState([])
+  const [sortKey, setSortKey] = useState(DEFAULT_SORT)
   const [editing, setEditing] = useState(null)
   const [formOpen, setFormOpen] = useState(false)
   const [uploadOpen, setUploadOpen] = useState(false)
   const [detail, setDetail] = useState(null)
 
-  const visible = useMemo(
-    () =>
-      entries.filter((entry) =>
-        matchesQuery(query, entry.name, entry.displayName, entry.tagline, entry.developerName),
-      ),
-    [entries, query],
-  )
+  // 검색 → 필터 → 정렬
+  const visible = useMemo(() => {
+    const matched = entries.filter(
+      (entry) =>
+        matchesQuery(query, entry.name, entry.displayName, entry.tagline, entry.developerName) &&
+        (transports.length === 0 || transports.includes(entry.transport)) &&
+        (authTypes.length === 0 || authTypes.includes(entry.authType)),
+    )
+    return sortEntries(matched, sortKey)
+  }, [entries, query, transports, authTypes, sortKey])
+
+  const filtersActive = transports.length > 0 || authTypes.length > 0
+
+  const clearNarrowing = () => {
+    setQuery('')
+    setTransports([])
+    setAuthTypes([])
+  }
 
   const openCreate = () => {
     setEditing(null)
@@ -104,7 +122,32 @@ export default function McpPage() {
       action={<McpAddMenu onUrl={openCreate} onBundle={() => setUploadOpen(true)} />}
       toolbar={
         hasEntries && (
-          <SearchInput value={query} onChange={setQuery} placeholder="이름 · 소개문 · 제공사 검색" />
+          <>
+            <SearchInput
+              value={query}
+              onChange={setQuery}
+              placeholder="이름 · 소개문 · 제공사 검색"
+            />
+            <FilterMenu
+              groups={[
+                {
+                  key: 'transport',
+                  title: '전송 방식',
+                  options: ['HTTP', 'SSE', 'STDIO'],
+                  selected: transports,
+                  onChange: setTransports,
+                },
+                {
+                  key: 'authType',
+                  title: '인증 방식',
+                  options: ['OAUTH', 'NONE', 'API_KEY'],
+                  selected: authTypes,
+                  onChange: setAuthTypes,
+                },
+              ]}
+            />
+            <SortSelect value={sortKey} onChange={setSortKey} options={SORT_OPTIONS} />
+          </>
         )
       }
     >
@@ -129,11 +172,15 @@ export default function McpPage() {
 
       {hasEntries && visible.length === 0 && (
         <EmptyState
-          title={`'${query}'와 맞는 MCP가 없습니다`}
-          hint="이름, 소개문, 제공사로 찾습니다."
+          title={query ? `'${query}'와 맞는 MCP가 없습니다` : '조건에 맞는 MCP가 없습니다'}
+          hint={
+            filtersActive
+              ? '검색어와 필터를 모두 만족하는 항목만 보여줍니다.'
+              : '이름, 소개문, 제공사로 찾습니다.'
+          }
           action={
-            <Button variant="secondary" onClick={() => setQuery('')}>
-              검색어 지우기
+            <Button variant="secondary" onClick={clearNarrowing}>
+              {filtersActive ? '검색어·필터 초기화' : '검색어 지우기'}
             </Button>
           }
         />
