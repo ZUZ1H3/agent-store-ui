@@ -11,6 +11,8 @@ import { blankToNull } from '../../lib/format'
  *   text     기본 입력
  *   textarea 여러 줄
  *   select   options 중 선택
+ *   boolean  미확인/지원/미지원 3단 선택. form에는 ''/'true'/'false' 문자열로 담고
+ *            payload로 나갈 때만 실제 boolean|null로 바꾼다 (서버 컬럼이 Boolean이라 null 허용)
  *   icon     파일 → base64. 값이 두 개(iconBase64, iconContentType)라 keys로 적는다
  *
  * list       줄바꿈으로 입력받아 배열로 보낸다
@@ -22,7 +24,7 @@ import { blankToNull } from '../../lib/format'
  * @property {string[]} [keys]
  * @property {string} [section] 이 항목이 있으면 구획 제목 줄이다
  * @property {string} [label]
- * @property {'text'|'textarea'|'select'|'icon'} [type]
+ * @property {'text'|'textarea'|'select'|'boolean'|'icon'} [type]
  * @property {string[]} [options]
  * @property {string} [placeholder]
  * @property {string} [hint]
@@ -117,6 +119,13 @@ export const MCP_FIELDS = [
   { key: 'tokenUri', label: 'Token URI', showWhen: isOAuth },
   { key: 'authScheme', label: 'Auth Scheme', placeholder: 'Bearer', showWhen: isOAuth },
   {
+    key: 'supportsDcr',
+    label: 'DCR(동적 클라이언트 등록) 지원 여부',
+    type: 'boolean',
+    showWhen: isOAuth,
+    hint: '실제로 클라이언트 등록 시도까지 해서 확인된 값만 입력하세요. 확인 전이면 미확인으로 둡니다.',
+  },
+  {
     key: 'extraParams',
     label: 'Extra Params (JSON)',
     placeholder: '{"access_type":"offline"}',
@@ -147,6 +156,12 @@ const textToList = (text) => {
   return list.length ? list : null
 }
 
+/** 서버의 Boolean|null을 폼의 3단 select 값으로 */
+const tristateToText = (value) => (value === true ? 'true' : value === false ? 'false' : '')
+
+/** 폼의 3단 select 값을 서버로 보낼 Boolean|null로 */
+const textToTristate = (text) => (text === 'true' ? true : text === 'false' ? false : null)
+
 /** 등록 화면의 빈 폼 */
 export function emptyForm() {
   const form = {}
@@ -167,6 +182,10 @@ export function entryToForm(entry) {
       form[field.key] = listToText(entry[field.key])
       continue
     }
+    if (field.type === 'boolean') {
+      form[field.key] = tristateToText(entry[field.key])
+      continue
+    }
     for (const key of keysOf(field)) form[key] = entry[key] ?? ''
   }
   return form
@@ -185,6 +204,10 @@ export function formToPayload(form) {
 
     if (field.list) {
       payload[field.key] = hidden ? null : textToList(form[field.key])
+      continue
+    }
+    if (field.type === 'boolean') {
+      payload[field.key] = hidden ? null : textToTristate(form[field.key])
       continue
     }
     for (const key of keysOf(field)) payload[key] = hidden ? null : blankToNull(form[key])

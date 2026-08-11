@@ -41,8 +41,11 @@ export default function McpDetailModal({ entry, onClose, onEdit }) {
       entry.tokenUri ||
       entry.scope ||
       entry.extraParams ||
-      entry.authScheme,
+      entry.authScheme ||
+      entry.supportsDcr != null,
   )
+  const dcrLabel =
+    entry.supportsDcr === true ? '지원' : entry.supportsDcr === false ? '미지원' : '미확인'
 
   return (
     <Modal
@@ -126,6 +129,7 @@ export default function McpDetailModal({ entry, onClose, onEdit }) {
           <Row label="Auth Scheme" value={entry.authScheme} />
           <Row label="Extra Params" value={entry.extraParams} />
           <Row label="Scope" value={entry.scope} />
+          <Row label="DCR 지원 여부" value={dcrLabel} />
         </Rows>
       </Section>
     </Modal>

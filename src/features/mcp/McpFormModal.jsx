@@ -199,6 +199,16 @@ function renderControl(field, { form, isEdit, setValue, pickIcon, clearIcon, dis
     )
   }
 
+  if (field.type === 'boolean') {
+    return (
+      <select {...common}>
+        <option value="">미확인</option>
+        <option value="true">지원</option>
+        <option value="false">미지원</option>
+      </select>
+    )
+  }
+
   if (field.type === 'textarea') return <textarea {...common} />
 
   return <input {...common} />

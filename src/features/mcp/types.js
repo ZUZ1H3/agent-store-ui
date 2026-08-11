@@ -11,6 +11,7 @@
  * @property {string | null} serverUrl
  * @property {'HTTP' | 'SSE' | 'STDIO' | null} transport
  * @property {'OAUTH' | 'NONE' | 'API_KEY' | null} authType
+ * @property {boolean | null} supportsDcr OAuth DCR(동적 클라이언트 등록) 지원 여부. 실측 전이면 null
  * @property {string[] | null} tools
  * @property {string | null} developerName
  * @property {string | null} developerUrl

@@ -20,6 +20,8 @@ export default function McpBadges({ entry, showVersion }) {
       ) : (
         entry.authType && <Badge>{entry.authType}</Badge>
       )}
+      {entry.authType === 'OAUTH' && entry.supportsDcr === true && <Badge variant="success">DCR 지원</Badge>}
+      {entry.authType === 'OAUTH' && entry.supportsDcr === false && <Badge>DCR 미지원</Badge>}
       {toolCount > 0 && <Badge>툴 {toolCount}개</Badge>}
       {showVersion && entry.version && <Badge>v{entry.version}</Badge>}
     </BadgeRow>
