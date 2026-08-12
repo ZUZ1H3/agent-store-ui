@@ -41,3 +41,7 @@ export function FieldRow({ children }) {
 export function Hint({ children }) {
   return <p className={s.hint}>{children}</p>
 }
+
+export function FieldError({ children }) {
+  return <p className={s.error}>{children}</p>
+}

@@ -23,7 +23,7 @@ export {
 export { default as FilterMenu } from './FilterMenu'
 export { default as SortSelect } from './SortSelect'
 export { default as EntityIcon } from './EntityIcon'
-export { default as Field, FieldGrid, FieldRow, FieldSection, Hint } from './Field'
+export { default as Field, FieldError, FieldGrid, FieldRow, FieldSection, Hint } from './Field'
 export { default as Modal } from './Modal'
 export { default as ConfirmProvider } from './Confirm'
 export { useConfirm } from './ConfirmContext'

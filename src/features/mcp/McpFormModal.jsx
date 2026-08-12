@@ -4,6 +4,7 @@ import {
   EntityIcon,
   ErrorState,
   Field,
+  FieldError,
   FieldGrid,
   FieldRow,
   FieldSection,
@@ -112,6 +113,7 @@ export default function McpFormModal({ entry, onClose, onSubmit }) {
       title={isEdit ? 'MCP 수정' : 'MCP 추가'}
       onClose={onClose}
       onSubmit={submit}
+      wide
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
@@ -139,11 +141,7 @@ export default function McpFormModal({ entry, onClose, onSubmit }) {
               hint={(isEdit && field.hintOnEdit) || field.hint}
             >
               {renderControl(field, { form, isEdit, setValue, pickIcon, clearIcon, discover, discovering })}
-              {field.discoverable && discoverError && (
-                <p style={{ color: 'var(--color-danger, #d0342c)', fontSize: '0.85em', margin: '4px 0 0' }}>
-                  {discoverError}
-                </p>
-              )}
+              {field.discoverable && discoverError && <FieldError>{discoverError}</FieldError>}
             </Field>
           ),
         )}

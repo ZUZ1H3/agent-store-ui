@@ -43,6 +43,7 @@ const isOAuth = (form) => form.authType === 'OAUTH'
 
 /** @type {FieldSpec[]} */
 export const MCP_FIELDS = [
+  { section: '기본 정보' },
   {
     key: 'name',
     label: '식별 이름 (name)',
@@ -115,9 +116,9 @@ export const MCP_FIELDS = [
   { key: 'version', label: '서버 버전' },
 
   { section: 'OAuth 설정', showWhen: isOAuth },
-  { key: 'authorizationUri', label: 'Authorization URI', showWhen: isOAuth },
-  { key: 'tokenUri', label: 'Token URI', showWhen: isOAuth },
-  { key: 'authScheme', label: 'Auth Scheme', placeholder: 'Bearer', showWhen: isOAuth },
+  { key: 'authorizationUri', label: '인가 URL', showWhen: isOAuth },
+  { key: 'tokenUri', label: '토큰 URL', showWhen: isOAuth },
+  { key: 'authScheme', label: '인증 스킴', placeholder: 'Bearer', showWhen: isOAuth },
   {
     key: 'supportsDcr',
     label: 'DCR(동적 클라이언트 등록) 지원 여부',
@@ -127,11 +128,11 @@ export const MCP_FIELDS = [
   },
   {
     key: 'extraParams',
-    label: 'Extra Params (JSON)',
+    label: '추가 파라미터 (JSON)',
     placeholder: '{"access_type":"offline"}',
     showWhen: isOAuth,
   },
-  { key: 'scope', label: 'Scope', type: 'textarea', full: true, hint: '공백으로 구분', showWhen: isOAuth },
+  { key: 'scope', label: '스코프', type: 'textarea', full: true, hint: '공백으로 구분', showWhen: isOAuth },
 ]
 
 /** 현재 폼 값에서 실제로 보여줄 필드만 남긴다 */
