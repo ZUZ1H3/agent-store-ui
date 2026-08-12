@@ -6,7 +6,7 @@ import McpPage from './features/mcp/McpPage'
 import SkillPage from './features/skill/SkillPage'
 import { useHashRoute } from './hooks/useHashRoute'
 import Topbar from './layout/Topbar'
-import { Loading, ToastProvider } from './ui'
+import { ConfirmProvider, Loading, ToastProvider } from './ui'
 
 const MENUS = [
   { key: 'skill', label: '스킬', Page: SkillPage },
@@ -49,14 +49,16 @@ export default function App() {
 
   return (
     <ToastProvider>
-      <Topbar
-        menus={MENUS}
-        current={route}
-        onNavigate={navigate}
-        username={me.username}
-        onLogout={onLogout}
-      />
-      <Page />
+      <ConfirmProvider>
+        <Topbar
+          menus={MENUS}
+          current={route}
+          onNavigate={navigate}
+          username={me.username}
+          onLogout={onLogout}
+        />
+        <Page />
+      </ConfirmProvider>
     </ToastProvider>
   )
 }

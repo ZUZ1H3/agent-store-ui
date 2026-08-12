@@ -5,7 +5,7 @@ import s from './Button.module.css'
  * as="a"로 넘기면 같은 외형의 <a>가 되므로 호출부가 스타일을 손댈 필요가 없다.
  *
  * @param {object} props
- * @param {'primary'|'secondary'|'outlined'|'subtle'|'ghost'|'close'} [props.variant]
+ * @param {'primary'|'secondary'|'outlined'|'subtle'|'ghost'|'danger'|'dangerSolid'|'close'} [props.variant]
  * @param {'sm'|'md'} [props.size]
  * @param {'button'|'a'} [props.as]
  */

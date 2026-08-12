@@ -12,6 +12,7 @@ import {
   FilterMenu,
   SearchInput,
   SortSelect,
+  useConfirm,
   useToast,
 } from '../../ui'
 import {
@@ -30,6 +31,7 @@ import McpFormModal from './McpFormModal'
 export default function McpPage() {
   const { data: entries, loading, error, reload } = useAsyncResource(listCatalog, [])
   const toast = useToast()
+  const confirm = useConfirm()
   const [query, setQuery] = useState('')
   // 빈 배열 = 전체. 아무것도 고르지 않은 상태가 곧 필터 없음이다.
   const [transports, setTransports] = useState([])
@@ -97,9 +99,12 @@ export default function McpPage() {
 
   const remove = async (entry) => {
     const label = entry.displayName || entry.name
-    const confirmed = window.confirm(
-      `'${label}'을 삭제할까요?\n이미 이 MCP를 추가한 고객사의 카탈로그 연결 표시가 사라집니다.`,
-    )
+    const confirmed = await confirm({
+      title: 'MCP 삭제',
+      message: `'${label}'을 삭제할까요?\n이미 이 MCP를 추가한 고객사의 카탈로그 연결 표시가 사라집니다.`,
+      confirmLabel: '삭제',
+      danger: true,
+    })
     if (!confirmed) return
 
     try {

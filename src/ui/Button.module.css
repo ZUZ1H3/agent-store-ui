@@ -92,6 +92,15 @@
   background: var(--color-danger-bg);
 }
 
+/* 확인 다이얼로그의 삭제 확정 버튼처럼, ghost .danger로는 무게가 부족한 primary CTA 자리용 */
+.dangerSolid {
+  background: var(--color-danger);
+  color: var(--white);
+}
+.dangerSolid:hover:not(:disabled) {
+  background: var(--color-danger-text);
+}
+
 .close {
   background: transparent;
   color: var(--color-text-subtle);

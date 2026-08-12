@@ -1,0 +1,6 @@
+.message {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  line-height: var(--leading-relaxed);
+  white-space: pre-line;
+}

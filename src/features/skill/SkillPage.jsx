@@ -11,6 +11,7 @@ import {
   ErrorState,
   SearchInput,
   SortSelect,
+  useConfirm,
   useToast,
 } from '../../ui'
 import { deleteSkill, listSkills, uploadSkills } from './api'
@@ -21,6 +22,7 @@ import SkillUploadModal from './SkillUploadModal'
 export default function SkillPage() {
   const { data: entries, loading, error, reload } = useAsyncResource(listSkills, [])
   const toast = useToast()
+  const confirm = useConfirm()
   const [query, setQuery] = useState('')
   const [sortKey, setSortKey] = useState(DEFAULT_SORT)
   const [uploadOpen, setUploadOpen] = useState(false)
@@ -41,9 +43,12 @@ export default function SkillPage() {
   }
 
   const remove = async (entry) => {
-    const confirmed = window.confirm(
-      `'${entry.name}' 스킬을 삭제할까요?\nzip 파일도 함께 삭제됩니다.`,
-    )
+    const confirmed = await confirm({
+      title: '스킬 삭제',
+      message: `'${entry.name}' 스킬을 삭제할까요?\nzip 파일도 함께 삭제됩니다.`,
+      confirmLabel: '삭제',
+      danger: true,
+    })
     if (!confirmed) return
 
     try {

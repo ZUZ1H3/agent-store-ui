@@ -9,6 +9,7 @@ import {
   EmptyState,
   ErrorState,
   SearchInput,
+  useConfirm,
   useToast,
 } from '../../ui'
 import ApiKeyRevealModal from './ApiKeyRevealModal'
@@ -26,6 +27,7 @@ import CustomerFormModal from './CustomerFormModal'
 export default function CustomerPage() {
   const { data: customers, loading, error, reload } = useAsyncResource(listCustomers, [])
   const toast = useToast()
+  const confirm = useConfirm()
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(null)
   const [formOpen, setFormOpen] = useState(false)
@@ -78,9 +80,12 @@ export default function CustomerPage() {
   }
 
   const regenerate = async (customer) => {
-    const confirmed = window.confirm(
-      `'${customer.name}'의 API 키를 재발급할까요?\n기존 키는 즉시 무효화되며, 고객사 설정도 함께 교체해야 합니다.`,
-    )
+    const confirmed = await confirm({
+      title: 'API 키 재발급',
+      message: `'${customer.name}'의 API 키를 재발급할까요?\n기존 키는 즉시 무효화되며, 고객사 설정도 함께 교체해야 합니다.`,
+      confirmLabel: '재발급',
+      danger: true,
+    })
     if (!confirmed) return
 
     try {
@@ -99,9 +104,12 @@ export default function CustomerPage() {
   }
 
   const remove = async (customer) => {
-    const confirmed = window.confirm(
-      `'${customer.name}'을 삭제할까요?\n삭제 후에는 이 고객사의 API 키로 카탈로그를 호출할 수 없습니다.\n계약이 끝났을 뿐이라면 삭제 대신 '차단'을 권장합니다.`,
-    )
+    const confirmed = await confirm({
+      title: '고객사 삭제',
+      message: `'${customer.name}'을 삭제할까요?\n삭제 후에는 이 고객사의 API 키로 카탈로그를 호출할 수 없습니다.\n계약이 끝났을 뿐이라면 삭제 대신 '차단'을 권장합니다.`,
+      confirmLabel: '삭제',
+      danger: true,
+    })
     if (!confirmed) return
 
     try {
