@@ -22,7 +22,7 @@ export default function LoginPage({ onSuccess }) {
     try {
       onSuccess(await login(username, password))
     } catch (err) {
-      setError(err.message)
+      setError(/^요청 실패 \(\d+\)$/.test(err.message) ? '아이디 또는 비밀번호를 확인해주세요.' : err.message)
     } finally {
       setLoading(false)
     }
@@ -32,7 +32,7 @@ export default function LoginPage({ onSuccess }) {
     <div className={s.wrap}>
       <div className={s.card}>
         <div className={s.brand}>
-          <span className={s.mark}>A</span>
+          <img className={s.mark} src="/deep-cowork.png" alt="" />
           Deep Cowork Agent
         </div>
         <p className={s.sub}></p>

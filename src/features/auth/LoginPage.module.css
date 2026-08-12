@@ -30,12 +30,8 @@
 .mark {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: var(--purple);
-  display: grid;
-  place-items: center;
-  color: var(--white);
-  font-size: 15px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .sub {
