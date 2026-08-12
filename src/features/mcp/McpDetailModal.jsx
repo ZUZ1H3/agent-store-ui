@@ -10,7 +10,7 @@ import {
   Rows,
   Section,
 } from '../../ui'
-import { formatSize } from '../../lib/format'
+import { formatDateTime, formatSize } from '../../lib/format'
 import McpBadges from './McpBadges'
 
 /**
@@ -98,7 +98,7 @@ export default function McpDetailModal({ entry, onClose, onEdit }) {
           )}
           <Row label="전송 방식" value={entry.transport} />
           <Row label="인증 방식" value={entry.authType} />
-          <Row label="갱신 일시" value={entry.updatedAt} />
+          <Row label="갱신 일시" value={formatDateTime(entry.updatedAt)} />
         </Rows>
       </Section>
 
@@ -124,11 +124,11 @@ export default function McpDetailModal({ entry, onClose, onEdit }) {
 
       <Section title="OAuth 설정" show={hasOAuth}>
         <Rows>
-          <Row label="Authorization URI" value={entry.authorizationUri} link />
-          <Row label="Token URI" value={entry.tokenUri} link />
-          <Row label="Auth Scheme" value={entry.authScheme} />
-          <Row label="Extra Params" value={entry.extraParams} />
-          <Row label="Scope" value={entry.scope} />
+          <Row label="인가 URL" value={entry.authorizationUri} link />
+          <Row label="토큰 URL" value={entry.tokenUri} link />
+          <Row label="인증 스킴" value={entry.authScheme} />
+          <Row label="추가 파라미터" value={entry.extraParams} />
+          <Row label="스코프" value={entry.scope} />
           <Row label="DCR 지원 여부" value={dcrLabel} />
         </Rows>
       </Section>
