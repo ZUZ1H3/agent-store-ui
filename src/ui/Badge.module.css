@@ -18,6 +18,28 @@
   border-radius: var(--radius-xs);
 }
 
+/* 틀린 값은 아니지만 "주의해서 보라"는 용도. DCR 미지원처럼 에러는 아니되 눈에 걸려야 하는 값 */
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-radius: var(--radius-xs);
+}
+
+/* 전송 방식처럼, 같은 줄의 다른 배지(인증 방식·개수)와 한눈에 구분돼야 하는 분류값 */
+.accent {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-line);
+  border-radius: var(--radius-xs);
+}
+
+/* DCR 미지원처럼 "안 됨"을 알려야 하는 값. 삭제 버튼(dangerSolid)만큼 진하면 과해서
+   success/warning과 같은 톤(부드러운 배경 + 진한 글자)으로만 맞춘다 */
+.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  border-radius: var(--radius-xs);
+}
+
 /* 배지·칩 여러 개를 나란히 놓을 때의 줄 */
 .row {
   display: flex;

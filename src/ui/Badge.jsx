@@ -2,7 +2,7 @@ import s from './Badge.module.css'
 
 /**
  * @param {object} props
- * @param {'neutral'|'success'} [props.variant]
+ * @param {'neutral'|'success'|'warning'|'accent'|'danger'} [props.variant]
  */
 export default function Badge({ variant = 'neutral', children }) {
   return <span className={`${s.badge} ${s[variant]}`}>{children}</span>

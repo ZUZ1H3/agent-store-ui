@@ -24,6 +24,8 @@
   --red: #d92d20;
   --red-bg: rgba(217, 45, 32, 0.12);
   --red-dark: #a4231a;
+  --amber: #b25e09;
+  --amber-bg: rgba(217, 137, 6, 0.16);
   --slate-fill: rgba(104, 107, 130, 0.12);
   --slate-text: #484b5e;
 
@@ -49,6 +51,9 @@
 
   --color-success-bg: var(--green-bg);
   --color-success-text: var(--green-dark);
+
+  --color-warning-bg: var(--amber-bg);
+  --color-warning-text: var(--amber);
 
   /* 되돌릴 수 없는 동작(삭제)에만 쓴다. 아껴 쓸수록 경고로 읽힌다. */
   --color-danger: var(--red);

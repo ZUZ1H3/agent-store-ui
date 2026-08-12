@@ -44,7 +44,7 @@ export default function McpCard({ entry, onOpen, onEdit, onDelete }) {
       {/* 소개문이 없어도 자리는 남긴다. 그래야 카드마다 배지 줄 높이가 같다. */}
       <CardTagline>{entry.tagline}</CardTagline>
 
-      <McpBadges entry={entry} showVersion />
+      <McpBadges entry={entry} />
     </Card>
   )
 }
