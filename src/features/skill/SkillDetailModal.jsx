@@ -1,4 +1,4 @@
-import { formatSize } from '../../lib/format'
+import { formatDateTime, formatSize } from '../../lib/format'
 import {
   Button,
   Description,
@@ -55,8 +55,8 @@ export default function SkillDetailModal({ entry, onClose, onDelete }) {
           <Row label="원본 파일명" value={entry.originalFileName} />
           <Row label="크기" value={formatSize(entry.fileSize)} />
           <Row label="zip 해시" value={entry.zipHash} />
-          <Row label="등록 일시" value={entry.regDate} />
-          <Row label="갱신 일시" value={entry.updatedAt} />
+          <Row label="등록 일시" value={formatDateTime(entry.regDate)} />
+          <Row label="갱신 일시" value={formatDateTime(entry.updatedAt)} />
         </Rows>
       </Section>
 
