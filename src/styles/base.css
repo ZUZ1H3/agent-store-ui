@@ -87,6 +87,26 @@ input[type='file'] {
   padding: var(--space-2) var(--control-padding-x);
 }
 
+/* 파일 선택 버튼(브라우저 셸)만 OS 기본 모양이라 나머지 컨트롤과 이질적으로 보였다.
+   버튼 부분만 골라 Button의 secondary 변형과 같은 톤으로 맞춘다. */
+input[type='file']::file-selector-button {
+  margin-right: var(--space-3);
+  padding: var(--space-1-5) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-fill-subtle);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--control-font);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--ease-standard);
+}
+
+input[type='file']::file-selector-button:hover {
+  background: var(--color-fill-muted);
+}
+
 textarea {
   padding: var(--space-2-5) var(--control-padding-x);
   resize: vertical;
