@@ -21,6 +21,7 @@ export default function McpBadges({ entry }) {
       {/* NONE은 굳이 알릴 값이 아니라 배지를 달지 않는다 */}
       {entry.authType === 'OAUTH' && entry.supportsDcr === true && <Badge variant="success">DCR 지원</Badge>}
       {entry.authType === 'OAUTH' && entry.supportsDcr === false && <Badge variant="danger">DCR 미지원</Badge>}
+      {entry.categoryName && <Badge>{entry.categoryName}</Badge>}
     </BadgeRow>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAsyncResource } from '../../hooks/useAsyncResource'
 import {
   Button,
   EntityIcon,
@@ -11,6 +12,7 @@ import {
   Modal,
 } from '../../ui'
 import { discoverMcp } from './api'
+import { listMcpCategories } from './categoryApi'
 import { emptyForm, entryToForm, formToPayload, validateForm, visibleFields } from './fields'
 
 // 아이콘 필드는 값이 두 개라서 field.key가 없다. label을 연결할 id는 여기서 정해준다.
@@ -26,6 +28,7 @@ const ICON_INPUT_ID = 'mcp-icon-file'
  */
 export default function McpFormModal({ entry, onClose, onSubmit }) {
   const isEdit = Boolean(entry)
+  const { data: categories } = useAsyncResource(listMcpCategories, [])
   // entry는 모달이 열릴 때 정해지고 그동안 바뀌지 않으므로 초기값으로만 읽는다.
   // (이전에는 useEffect로 form을 동기화했는데 초기화 이상의 일을 하지 않았다)
   const [form, setForm] = useState(() => (entry ? entryToForm(entry) : emptyForm()))
@@ -140,7 +143,16 @@ export default function McpFormModal({ entry, onClose, onSubmit }) {
               full={field.full}
               hint={(isEdit && field.hintOnEdit) || field.hint}
             >
-              {renderControl(field, { form, isEdit, setValue, pickIcon, clearIcon, discover, discovering })}
+              {renderControl(field, {
+                form,
+                isEdit,
+                setValue,
+                pickIcon,
+                clearIcon,
+                discover,
+                discovering,
+                categories,
+              })}
               {field.discoverable && discoverError && <FieldError>{discoverError}</FieldError>}
             </Field>
           ),
@@ -151,7 +163,10 @@ export default function McpFormModal({ entry, onClose, onSubmit }) {
 }
 
 /** 스키마로 표현되지 않는 특수 컨트롤(아이콘, 자동 조회)은 여기서 탈출구를 갖는다. */
-function renderControl(field, { form, isEdit, setValue, pickIcon, clearIcon, discover, discovering }) {
+function renderControl(
+  field,
+  { form, isEdit, setValue, pickIcon, clearIcon, discover, discovering, categories },
+) {
   if (field.type === 'icon') {
     return (
       <FieldRow>
@@ -203,6 +218,19 @@ function renderControl(field, { form, isEdit, setValue, pickIcon, clearIcon, dis
         <option value="">미확인</option>
         <option value="true">지원</option>
         <option value="false">미지원</option>
+      </select>
+    )
+  }
+
+  if (field.type === 'category-select') {
+    return (
+      <select {...common}>
+        <option value="">기타</option>
+        {categories.map((category) => (
+          <option key={category.id} value={category.id}>
+            {category.name}
+          </option>
+        ))}
       </select>
     )
   }

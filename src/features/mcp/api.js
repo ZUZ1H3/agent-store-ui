@@ -26,6 +26,11 @@ export function updateDisplayName(id, displayName) {
   return request(`${BASE}/${id}/display-name`, json('PATCH', { displayName }))
 }
 
+// URL 등록/STDIO 번들 모두 이 엔드포인트로 카테고리만 지정한다. categoryId가 null이면 미분류.
+export function updateMcpCategory(id, categoryId) {
+  return request(`${BASE}/${id}/category`, json('PATCH', { categoryId }))
+}
+
 export function deleteCatalogEntry(id) {
   return request(`${BASE}/${id}`, { method: 'DELETE' })
 }
@@ -38,11 +43,15 @@ export function deleteCatalogEntry(id) {
  * 같은 키로 여러 번 append하면 서버의 List<MultipartFile>로 받아진다.
  *
  * @param {File[]} files
+ * @param {number | null} [categoryId] 이번에 올리는 파일 전체에 똑같이 적용된다.
  */
-export function uploadMcpBundles(files) {
+export function uploadMcpBundles(files, categoryId) {
   const body = new FormData()
   for (const file of files) {
     body.append('file', file)
+  }
+  if (categoryId != null) {
+    body.append('categoryId', categoryId)
   }
   return request(`${BASE}/bundle`, { method: 'POST', body })
 }

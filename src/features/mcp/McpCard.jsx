@@ -14,7 +14,14 @@ import McpBadges from './McpBadges'
  * @param {object} props
  * @param {import('./types').CatalogEntry} props.entry
  */
-export default function McpCard({ entry, onOpen, onEdit, onRenameDisplayName, onDelete }) {
+export default function McpCard({
+  entry,
+  onOpen,
+  onEdit,
+  onRenameDisplayName,
+  onAssignCategory,
+  onDelete,
+}) {
   const title = entry.displayName || entry.name
   // STDIO는 번들 업로드로만 등록/갱신한다 (같은 name으로 다시 올리면 교체).
   // URL 등록 폼에는 command/args/env를 다룰 방법이 없어 수정 메뉴를 보여주지 않는다.
@@ -31,6 +38,7 @@ export default function McpCard({ entry, onOpen, onEdit, onRenameDisplayName, on
           ) : (
             <MenuItem onClick={() => onEdit(entry)}>수정</MenuItem>
           )}
+          <MenuItem onClick={() => onAssignCategory(entry)}>카테고리 지정</MenuItem>
           <MenuSeparator />
           <MenuItem danger onClick={() => onDelete(entry)}>
             삭제

@@ -65,6 +65,12 @@ export const MCP_FIELDS = [
     full: true,
     placeholder: '일정을 관리하고 회의를 손쉽게 조율하세요.',
   },
+  {
+    key: 'categoryId',
+    label: '카테고리',
+    type: 'category-select',
+    hint: '선택하지 않으면 기타로 분류됩니다.',
+  },
   { key: 'description', label: '설명', type: 'textarea', full: true },
   {
     key: 'transport',
@@ -187,6 +193,10 @@ export function entryToForm(entry) {
       form[field.key] = tristateToText(entry[field.key])
       continue
     }
+    if (field.type === 'category-select') {
+      form[field.key] = entry[field.key] != null ? String(entry[field.key]) : ''
+      continue
+    }
     for (const key of keysOf(field)) form[key] = entry[key] ?? ''
   }
   return form
@@ -209,6 +219,10 @@ export function formToPayload(form) {
     }
     if (field.type === 'boolean') {
       payload[field.key] = hidden ? null : textToTristate(form[field.key])
+      continue
+    }
+    if (field.type === 'category-select') {
+      payload[field.key] = hidden || form[field.key] === '' ? null : Number(form[field.key])
       continue
     }
     for (const key of keysOf(field)) payload[key] = hidden ? null : blankToNull(form[key])

@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useAsyncResource } from '../../hooks/useAsyncResource'
 import Page from '../../layout/Page'
+import { categoryCounts } from '../../lib/categoryCounts'
 import { matchesQuery } from '../../lib/search'
 import { DEFAULT_SORT, SORT_OPTIONS, sortEntries } from '../../lib/sort'
 import {
   Button,
   CardGrid,
   CardGridSkeleton,
+  CATEGORY_ALL,
+  CATEGORY_UNCATEGORIZED,
+  CategoryFilterBar,
   EmptyState,
   ErrorState,
   FilterMenu,
@@ -21,29 +25,37 @@ import {
   listCatalog,
   updateCatalogEntry,
   updateDisplayName,
+  updateMcpCategory,
   uploadMcpBundles,
 } from './api'
+import { listMcpCategories } from './categoryApi'
 import McpAddMenu from './McpAddMenu'
 import McpBundleUploadModal from './McpBundleUploadModal'
 import McpCard from './McpCard'
+import McpCategoryAssignModal from './McpCategoryAssignModal'
+import McpCategoryManageModal from './McpCategoryManageModal'
 import McpDetailModal from './McpDetailModal'
 import McpDisplayNameModal from './McpDisplayNameModal'
 import McpFormModal from './McpFormModal'
 
 export default function McpPage() {
   const { data: entries, loading, error, reload } = useAsyncResource(listCatalog, [])
+  const { data: categories, reload: reloadCategories } = useAsyncResource(listMcpCategories, [])
   const toast = useToast()
   const confirm = useConfirm()
   const [query, setQuery] = useState('')
   // 빈 배열 = 전체. 아무것도 고르지 않은 상태가 곧 필터 없음이다.
   const [transports, setTransports] = useState([])
   const [authTypes, setAuthTypes] = useState([])
+  const [categoryFilter, setCategoryFilter] = useState(CATEGORY_ALL)
   const [sortKey, setSortKey] = useState(DEFAULT_SORT)
   const [editing, setEditing] = useState(null)
   const [formOpen, setFormOpen] = useState(false)
   const [uploadOpen, setUploadOpen] = useState(false)
   const [detail, setDetail] = useState(null)
   const [renaming, setRenaming] = useState(null)
+  const [assigning, setAssigning] = useState(null)
+  const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false)
 
   // 검색 → 필터 → 정렬
   const visible = useMemo(() => {
@@ -51,17 +63,25 @@ export default function McpPage() {
       (entry) =>
         matchesQuery(query, entry.name, entry.displayName, entry.tagline, entry.developerName) &&
         (transports.length === 0 || transports.includes(entry.transport)) &&
-        (authTypes.length === 0 || authTypes.includes(entry.authType)),
+        (authTypes.length === 0 || authTypes.includes(entry.authType)) &&
+        (categoryFilter === CATEGORY_ALL ||
+          (categoryFilter === CATEGORY_UNCATEGORIZED
+            ? !entry.categoryName
+            : entry.categoryName === categoryFilter)),
     )
     return sortEntries(matched, sortKey)
-  }, [entries, query, transports, authTypes, sortKey])
+  }, [entries, query, transports, authTypes, categoryFilter, sortKey])
 
-  const filtersActive = transports.length > 0 || authTypes.length > 0
+  const filtersActive = transports.length > 0 || authTypes.length > 0 || categoryFilter !== CATEGORY_ALL
+
+  // 카테고리 탭 건수는 검색어·다른 필터와 무관하게 전체 목록 기준으로 고정한다.
+  const { counts, allCount, uncategorizedCount } = useMemo(() => categoryCounts(entries), [entries])
 
   const clearNarrowing = () => {
     setQuery('')
     setTransports([])
     setAuthTypes([])
+    setCategoryFilter(CATEGORY_ALL)
   }
 
   const openCreate = () => {
@@ -98,9 +118,17 @@ export default function McpPage() {
     toast('표시 이름을 수정했습니다.')
   }
 
+  // 여기서 던진 에러는 카테고리 지정 모달이 직접 표시하므로 잡지 않는다
+  const assignCategory = async (id, categoryId) => {
+    await updateMcpCategory(id, categoryId)
+    setAssigning(null)
+    await reload()
+    toast('카테고리를 지정했습니다.')
+  }
+
   // 여기서 던진 에러는 업로드 모달이 직접 표시하므로 잡지 않는다
-  const submitBundles = async (files) => {
-    const result = await uploadMcpBundles(files)
+  const submitBundles = async (files, categoryId) => {
+    const result = await uploadMcpBundles(files, categoryId)
     await reload()
     if (result.successCount > 0) {
       toast(`${result.successCount}개 등록했습니다.`)
@@ -135,7 +163,14 @@ export default function McpPage() {
       title="MCP"
       description="Deep Cowork에서 기본 제공하는 MCP 목록입니다."
       count={loading || error ? undefined : visible.length}
-      action={<McpAddMenu onUrl={openCreate} onBundle={() => setUploadOpen(true)} />}
+      action={
+        <>
+          <Button variant="secondary" onClick={() => setManageCategoriesOpen(true)}>
+            카테고리 관리
+          </Button>
+          <McpAddMenu onUrl={openCreate} onBundle={() => setUploadOpen(true)} />
+        </>
+      }
       toolbar={
         hasEntries && (
           <>
@@ -167,6 +202,17 @@ export default function McpPage() {
         )
       }
     >
+      {hasEntries && categories.length > 0 && (
+        <CategoryFilterBar
+          categories={categories}
+          selected={categoryFilter}
+          onChange={setCategoryFilter}
+          counts={counts}
+          allCount={allCount}
+          uncategorizedCount={uncategorizedCount}
+        />
+      )}
+
       {loading && <CardGridSkeleton />}
 
       {!loading && error && (
@@ -211,6 +257,7 @@ export default function McpPage() {
               onOpen={setDetail}
               onEdit={openEdit}
               onRenameDisplayName={setRenaming}
+              onAssignCategory={setAssigning}
               onDelete={remove}
             />
           ))}
@@ -228,6 +275,24 @@ export default function McpPage() {
           entry={renaming}
           onClose={() => setRenaming(null)}
           onSubmit={renameDisplayName}
+        />
+      )}
+
+      {assigning && (
+        <McpCategoryAssignModal
+          entry={assigning}
+          onClose={() => setAssigning(null)}
+          onSubmit={assignCategory}
+        />
+      )}
+
+      {manageCategoriesOpen && (
+        <McpCategoryManageModal
+          onClose={() => setManageCategoriesOpen(false)}
+          onChange={async () => {
+            await reloadCategories()
+            await reload()
+          }}
         />
       )}
 
