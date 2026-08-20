@@ -52,6 +52,7 @@ export default function SkillDetailModal({ entry, onClose, onDelete }) {
 
       <Section title="파일 정보">
         <Rows>
+          <Row label="카테고리" value={entry.categoryName || '기타'} />
           <Row label="원본 파일명" value={entry.originalFileName} />
           <Row label="크기" value={formatSize(entry.fileSize)} />
           <Row label="zip 해시" value={entry.zipHash} />

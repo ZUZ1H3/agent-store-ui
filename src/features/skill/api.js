@@ -1,4 +1,4 @@
-import { request } from '../../lib/http'
+import { json, request } from '../../lib/http'
 
 /**
  * 스킬은 zip 파일 자체가 본체다. 이름과 설명은 서버가 zip 안 SKILL.md의
@@ -13,6 +13,8 @@ import { request } from '../../lib/http'
  * @property {string | null} zipHash
  * @property {string | null} regDate
  * @property {string | null} updatedAt
+ * @property {number | null} categoryId
+ * @property {string | null} categoryName
  */
 
 /** @returns {Promise<Skill[]>} */
@@ -25,17 +27,26 @@ export function listSkills() {
  * 같은 키로 여러 번 append하면 서버의 List<MultipartFile>로 받아진다.
  *
  * @param {File[]} files
+ * @param {number | null} [categoryId] 이번에 올리는 파일 전체에 똑같이 적용된다.
  */
-export function uploadSkills(files) {
+export function uploadSkills(files, categoryId) {
   const body = new FormData()
   for (const file of files) {
     body.append('file', file)
+  }
+  if (categoryId != null) {
+    body.append('categoryId', categoryId)
   }
   return request('/api/admin/skill', { method: 'POST', body })
 }
 
 export function deleteSkill(id) {
   return request(`/api/admin/skill/${id}`, { method: 'DELETE' })
+}
+
+// 스킬은 등록 폼이 없어 카테고리만 따로 지정한다. categoryId가 null이면 미분류.
+export function updateSkillCategory(id, categoryId) {
+  return request(`/api/admin/skill/${id}/category`, json('PATCH', { categoryId }))
 }
 
 export function skillDownloadUrl(name) {

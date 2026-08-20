@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAsyncResource } from '../../hooks/useAsyncResource'
 import { formatSize } from '../../lib/format'
 import {
   Badge,
@@ -7,12 +8,14 @@ import {
   Chip,
   ErrorState,
   Field,
+  FieldGrid,
   Hint,
   Modal,
   Row,
   Rows,
   Section,
 } from '../../ui'
+import { listSkillCategories } from './categoryApi'
 
 /**
  * 스킬 zip 업로드 모달. 여러 개를 한 번에 올릴 수 있다.
@@ -20,11 +23,16 @@ import {
  * MCP와 달리 입력 폼이 없다. 이름과 설명은 zip 안 SKILL.md의 frontmatter에서
  * 서버가 직접 뽑기 때문이다(관리자가 손으로 적으면 실제 파일 내용과 어긋날 수 있다).
  *
+ * 카테고리는 여기서 고른 값 하나가 이번에 올리는 파일 전체에 똑같이 적용된다.
+ * 항목별로 다르게 주고 싶으면 업로드 후 카드 메뉴의 "카테고리 지정"으로 바꾸면 된다.
+ *
  * @param {object} props
- * @param {(files: File[]) => Promise<object>} props.onSubmit
+ * @param {(files: File[], categoryId: number | null) => Promise<object>} props.onSubmit
  */
 export default function SkillUploadModal({ onClose, onSubmit }) {
+  const { data: categories } = useAsyncResource(listSkillCategories, [])
   const [files, setFiles] = useState([])
+  const [categoryId, setCategoryId] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
   const [result, setResult] = useState(null)
@@ -41,7 +49,7 @@ export default function SkillUploadModal({ onClose, onSubmit }) {
     setSaving(true)
     try {
       // 일부만 실패할 수 있으므로 결과를 받아 화면에 표시한다
-      setResult(await onSubmit(files))
+      setResult(await onSubmit(files, categoryId === '' ? null : Number(categoryId)))
     } catch (err) {
       setError(err.message)
     } finally {
@@ -85,6 +93,23 @@ export default function SkillUploadModal({ onClose, onSubmit }) {
           onChange={(e) => setFiles([...(e.target.files ?? [])])}
         />
       </Field>
+
+      <FieldGrid>
+        <Field label="카테고리" htmlFor="skill-category" hint="선택하지 않으면 기타로 분류됩니다.">
+          <select
+            id="skill-category"
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+          >
+            <option value="">기타</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </FieldGrid>
 
       {files.length > 0 && (
         <Section title={`선택된 파일 ${files.length}개 · 합계 ${formatSize(totalSize)}`}>

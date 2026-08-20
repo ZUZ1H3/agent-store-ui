@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useAsyncResource } from '../../hooks/useAsyncResource'
 import Page from '../../layout/Page'
+import { categoryCounts } from '../../lib/categoryCounts'
 import { matchesQuery } from '../../lib/search'
 import { DEFAULT_SORT, SORT_OPTIONS, sortEntries } from '../../lib/sort'
 import {
   Button,
   CardGrid,
   CardGridSkeleton,
+  CATEGORY_ALL,
+  CATEGORY_UNCATEGORIZED,
+  CategoryFilterBar,
   EmptyState,
   ErrorState,
   SearchInput,
@@ -14,32 +18,64 @@ import {
   useConfirm,
   useToast,
 } from '../../ui'
-import { deleteSkill, listSkills, uploadSkills } from './api'
+import { deleteSkill, listSkills, updateSkillCategory, uploadSkills } from './api'
+import { listSkillCategories } from './categoryApi'
 import SkillCard from './SkillCard'
+import SkillCategoryAssignModal from './SkillCategoryAssignModal'
+import SkillCategoryManageModal from './SkillCategoryManageModal'
 import SkillDetailModal from './SkillDetailModal'
 import SkillUploadModal from './SkillUploadModal'
 
 export default function SkillPage() {
   const { data: entries, loading, error, reload } = useAsyncResource(listSkills, [])
+  const { data: categories, reload: reloadCategories } = useAsyncResource(listSkillCategories, [])
   const toast = useToast()
   const confirm = useConfirm()
   const [query, setQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState(CATEGORY_ALL)
   const [sortKey, setSortKey] = useState(DEFAULT_SORT)
   const [uploadOpen, setUploadOpen] = useState(false)
   const [detail, setDetail] = useState(null)
+  const [assigning, setAssigning] = useState(null)
+  const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false)
 
   const visible = useMemo(() => {
-    const matched = entries.filter((entry) => matchesQuery(query, entry.name, entry.description))
+    const matched = entries.filter(
+      (entry) =>
+        matchesQuery(query, entry.name, entry.description) &&
+        (categoryFilter === CATEGORY_ALL ||
+          (categoryFilter === CATEGORY_UNCATEGORIZED
+            ? !entry.categoryName
+            : entry.categoryName === categoryFilter)),
+    )
     return sortEntries(matched, sortKey)
-  }, [entries, query, sortKey])
+  }, [entries, query, categoryFilter, sortKey])
+
+  const filtersActive = categoryFilter !== CATEGORY_ALL
+
+  // 카테고리 탭 건수는 검색어와 무관하게 전체 목록 기준으로 고정한다.
+  const { counts, allCount, uncategorizedCount } = useMemo(() => categoryCounts(entries), [entries])
+
+  const clearNarrowing = () => {
+    setQuery('')
+    setCategoryFilter(CATEGORY_ALL)
+  }
 
   // 일부만 실패할 수 있어 결과를 모달에 그대로 넘긴다. 모달은 결과 화면을 보여주고
   // 사용자가 닫을 때까지 열려 있으므로 여기서 닫지 않는다.
-  const submit = async (files) => {
-    const result = await uploadSkills(files)
+  const submit = async (files, categoryId) => {
+    const result = await uploadSkills(files, categoryId)
     await reload()
     if (result.successCount > 0) toast(`${result.successCount}개를 등록했습니다.`)
     return result
+  }
+
+  // 여기서 던진 에러는 카테고리 지정 모달이 직접 표시하므로 잡지 않는다
+  const assignCategory = async (id, categoryId) => {
+    await updateSkillCategory(id, categoryId)
+    setAssigning(null)
+    await reload()
+    toast('카테고리를 지정했습니다.')
   }
 
   const remove = async (entry) => {
@@ -68,7 +104,14 @@ export default function SkillPage() {
       title="스킬"
       description="Deep Cowork에서 기본 제공하는 스킬 목록입니다."
       count={loading || error ? undefined : visible.length}
-      action={<Button onClick={() => setUploadOpen(true)}>스킬 추가</Button>}
+      action={
+        <>
+          <Button variant="secondary" onClick={() => setManageCategoriesOpen(true)}>
+            카테고리 관리
+          </Button>
+          <Button onClick={() => setUploadOpen(true)}>스킬 추가</Button>
+        </>
+      }
       toolbar={
         hasEntries && (
           <>
@@ -78,6 +121,17 @@ export default function SkillPage() {
         )
       }
     >
+      {hasEntries && categories.length > 0 && (
+        <CategoryFilterBar
+          categories={categories}
+          selected={categoryFilter}
+          onChange={setCategoryFilter}
+          counts={counts}
+          allCount={allCount}
+          uncategorizedCount={uncategorizedCount}
+        />
+      )}
+
       {loading && <CardGridSkeleton />}
 
       {!loading && error && (
@@ -94,11 +148,15 @@ export default function SkillPage() {
 
       {hasEntries && visible.length === 0 && (
         <EmptyState
-          title={`'${query}'와 맞는 스킬이 없습니다`}
-          hint="이름과 설명으로 찾습니다."
+          title={query ? `'${query}'와 맞는 스킬이 없습니다` : '조건에 맞는 스킬이 없습니다'}
+          hint={
+            filtersActive
+              ? '검색어와 필터를 모두 만족하는 항목만 보여줍니다.'
+              : '이름과 설명으로 찾습니다.'
+          }
           action={
-            <Button variant="secondary" onClick={() => setQuery('')}>
-              검색어 지우기
+            <Button variant="secondary" onClick={clearNarrowing}>
+              {filtersActive ? '검색어·필터 초기화' : '검색어 지우기'}
             </Button>
           }
         />
@@ -107,13 +165,37 @@ export default function SkillPage() {
       {hasEntries && visible.length > 0 && (
         <CardGrid>
           {visible.map((entry) => (
-            <SkillCard key={entry.id} entry={entry} onOpen={setDetail} onDelete={remove} />
+            <SkillCard
+              key={entry.id}
+              entry={entry}
+              onOpen={setDetail}
+              onAssignCategory={setAssigning}
+              onDelete={remove}
+            />
           ))}
         </CardGrid>
       )}
 
       {detail && (
         <SkillDetailModal entry={detail} onClose={() => setDetail(null)} onDelete={remove} />
+      )}
+
+      {assigning && (
+        <SkillCategoryAssignModal
+          entry={assigning}
+          onClose={() => setAssigning(null)}
+          onSubmit={assignCategory}
+        />
+      )}
+
+      {manageCategoriesOpen && (
+        <SkillCategoryManageModal
+          onClose={() => setManageCategoriesOpen(false)}
+          onChange={async () => {
+            await reloadCategories()
+            await reload()
+          }}
+        />
       )}
 
       {uploadOpen && <SkillUploadModal onClose={() => setUploadOpen(false)} onSubmit={submit} />}
