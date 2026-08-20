@@ -35,6 +35,7 @@ export default function PublicSkillDetailModal({ entry, onClose }) {
 
       <Section title="파일 정보">
         <Rows>
+          <Row label="카테고리" value={entry.categoryName || '기타'} />
           <Row label="크기" value={formatSize(entry.fileSize)} />
           <Row label="등록 일시" value={formatDateTime(entry.regDate)} />
           <Row label="갱신 일시" value={formatDateTime(entry.updatedAt)} />

@@ -1,5 +1,5 @@
 import { formatDateTime, formatSize } from '../../lib/format'
-import { Card, CardHead, CardTagline, EntityIcon } from '../../ui'
+import { Badge, BadgeRow, Card, CardHead, CardTagline, EntityIcon } from '../../ui'
 import s from './Public.module.css'
 
 /**
@@ -18,6 +18,13 @@ export default function PublicSkillCard({ entry, onOpen }) {
         subtitle={formatSize(entry.fileSize)}
       />
       <CardTagline>{entry.description}</CardTagline>
+
+      {entry.categoryName && (
+        <BadgeRow>
+          <Badge>{entry.categoryName}</Badge>
+        </BadgeRow>
+      )}
+
       <p className={s.updatedAt}>갱신 {formatDateTime(entry.updatedAt)}</p>
     </Card>
   )
