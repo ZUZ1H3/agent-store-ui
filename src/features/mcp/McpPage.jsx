@@ -20,12 +20,14 @@ import {
   deleteCatalogEntry,
   listCatalog,
   updateCatalogEntry,
+  updateDisplayName,
   uploadMcpBundles,
 } from './api'
 import McpAddMenu from './McpAddMenu'
 import McpBundleUploadModal from './McpBundleUploadModal'
 import McpCard from './McpCard'
 import McpDetailModal from './McpDetailModal'
+import McpDisplayNameModal from './McpDisplayNameModal'
 import McpFormModal from './McpFormModal'
 
 export default function McpPage() {
@@ -41,6 +43,7 @@ export default function McpPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [uploadOpen, setUploadOpen] = useState(false)
   const [detail, setDetail] = useState(null)
+  const [renaming, setRenaming] = useState(null)
 
   // 검색 → 필터 → 정렬
   const visible = useMemo(() => {
@@ -85,6 +88,14 @@ export default function McpPage() {
     closeForm()
     await reload()
     toast(wasEdit ? '수정했습니다.' : '등록했습니다.')
+  }
+
+  // 여기서 던진 에러는 표시 이름 모달이 직접 표시하므로 잡지 않는다
+  const renameDisplayName = async (id, displayName) => {
+    await updateDisplayName(id, displayName)
+    setRenaming(null)
+    await reload()
+    toast('표시 이름을 수정했습니다.')
   }
 
   // 여기서 던진 에러는 업로드 모달이 직접 표시하므로 잡지 않는다
@@ -199,6 +210,7 @@ export default function McpPage() {
               entry={entry}
               onOpen={setDetail}
               onEdit={openEdit}
+              onRenameDisplayName={setRenaming}
               onDelete={remove}
             />
           ))}
@@ -210,6 +222,14 @@ export default function McpPage() {
       )}
 
       {formOpen && <McpFormModal entry={editing} onClose={closeForm} onSubmit={submit} />}
+
+      {renaming && (
+        <McpDisplayNameModal
+          entry={renaming}
+          onClose={() => setRenaming(null)}
+          onSubmit={renameDisplayName}
+        />
+      )}
 
       {uploadOpen && (
         <McpBundleUploadModal onClose={() => setUploadOpen(false)} onSubmit={submitBundles} />

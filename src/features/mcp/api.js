@@ -21,6 +21,11 @@ export function updateCatalogEntry(id, payload) {
   return request(`${BASE}/${id}`, json('PUT', payload))
 }
 
+// STDIO 번들 항목은 전체 수정 폼이 없어 표시 이름만 따로 고친다.
+export function updateDisplayName(id, displayName) {
+  return request(`${BASE}/${id}/display-name`, json('PATCH', { displayName }))
+}
+
 export function deleteCatalogEntry(id) {
   return request(`${BASE}/${id}`, { method: 'DELETE' })
 }
