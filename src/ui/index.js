@@ -21,6 +21,7 @@ export {
   MenuSeparator,
 } from './Menu'
 export { default as FilterMenu } from './FilterMenu'
+export { default as CategoryFilterBar, ALL as CATEGORY_ALL, UNCATEGORIZED as CATEGORY_UNCATEGORIZED } from './CategoryFilterBar'
 export { default as SortSelect } from './SortSelect'
 export { default as EntityIcon } from './EntityIcon'
 export { default as Field, FieldError, FieldGrid, FieldRow, FieldSection, Hint } from './Field'
