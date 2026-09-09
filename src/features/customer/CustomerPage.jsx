@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useAsyncResource } from '../../hooks/useAsyncResource'
 import Page from '../../layout/Page'
 import { matchesQuery } from '../../lib/search'
+import { CUSTOMER_SORT_OPTIONS, DEFAULT_CUSTOMER_SORT, sortEntries } from '../../lib/sort'
 import {
   Button,
   CardGrid,
@@ -9,6 +10,7 @@ import {
   EmptyState,
   ErrorState,
   SearchInput,
+  SortSelect,
   useConfirm,
   useToast,
 } from '../../ui'
@@ -29,6 +31,7 @@ export default function CustomerPage() {
   const toast = useToast()
   const confirm = useConfirm()
   const [query, setQuery] = useState('')
+  const [sortKey, setSortKey] = useState(DEFAULT_CUSTOMER_SORT)
   const [editing, setEditing] = useState(null)
   const [formOpen, setFormOpen] = useState(false)
   const [detail, setDetail] = useState(null)
@@ -36,8 +39,8 @@ export default function CustomerPage() {
   const [revealedKey, setRevealedKey] = useState(null)
 
   const visible = useMemo(
-    () => customers.filter((c) => matchesQuery(query, c.name, c.memo)),
-    [customers, query],
+    () => sortEntries(customers.filter((c) => matchesQuery(query, c.name, c.memo)), sortKey),
+    [customers, query, sortKey],
   )
 
   const openCreate = () => {
@@ -127,12 +130,15 @@ export default function CustomerPage() {
   return (
     <Page
       title="API Key"
-      description="agent-store를 사용하는 고객사 서버의 API key를 관리합니다."
+      description="Store를 사용하는 고객사 서버의 API key를 관리합니다."
       count={loading || error ? undefined : visible.length}
       action={<Button onClick={openCreate}>서버 등록</Button>}
       toolbar={
         hasCustomers && (
-          <SearchInput value={query} onChange={setQuery} placeholder="검색" />
+          <>
+            <SearchInput value={query} onChange={setQuery} placeholder="검색" />
+            <SortSelect value={sortKey} onChange={setSortKey} options={CUSTOMER_SORT_OPTIONS} />
+          </>
         )
       }
     >

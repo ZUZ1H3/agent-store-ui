@@ -10,10 +10,11 @@ import {
   CardGridSkeleton,
   CATEGORY_ALL,
   CATEGORY_UNCATEGORIZED,
+  CategoryAssignModal,
   CategoryFilterBar,
+  CategoryManageModal,
   EmptyState,
   ErrorState,
-  FilterMenu,
   SearchInput,
   SortSelect,
   useConfirm,
@@ -23,20 +24,39 @@ import {
   createCatalogEntry,
   deleteCatalogEntry,
   listCatalog,
+  replaceMcpBundle,
   updateCatalogEntry,
   updateDisplayName,
   updateMcpCategory,
   uploadMcpBundles,
 } from './api'
-import { listMcpCategories } from './categoryApi'
+import {
+  createMcpCategory,
+  deleteMcpCategory,
+  listMcpCategories,
+  renameMcpCategory,
+} from './categoryApi'
 import McpAddMenu from './McpAddMenu'
 import McpBundleUploadModal from './McpBundleUploadModal'
 import McpCard from './McpCard'
-import McpCategoryAssignModal from './McpCategoryAssignModal'
-import McpCategoryManageModal from './McpCategoryManageModal'
 import McpDetailModal from './McpDetailModal'
 import McpDisplayNameModal from './McpDisplayNameModal'
 import McpFormModal from './McpFormModal'
+import McpReplaceModal from './McpReplaceModal'
+
+// STDIO는 로컬 프로세스로 직접 실행하는 서버, HTTP/SSE는 네트워크 너머의 원격 서버에 접속하는
+// 방식이다(MCP 생태계에서도 이 둘을 remote/local로 구분한다). 인증 방식까지 세분화해서
+// 보여줄 필요는 없어 이 둘로만 구분한다.
+function connectionTypeOf(entry) {
+  return entry.transport === 'STDIO' ? '로컬' : '원격'
+}
+
+// 값 하나만 고르는 단순 필터라 정렬처럼 라디오형 드롭다운으로 둔다(체크박스 다중 선택 아님).
+const CONNECTION_OPTIONS = [
+  { key: 'all', label: '전체' },
+  { key: '원격', label: '원격' },
+  { key: '로컬', label: '로컬' },
+]
 
 export default function McpPage() {
   const { data: entries, loading, error, reload } = useAsyncResource(listCatalog, [])
@@ -44,9 +64,8 @@ export default function McpPage() {
   const toast = useToast()
   const confirm = useConfirm()
   const [query, setQuery] = useState('')
-  // 빈 배열 = 전체. 아무것도 고르지 않은 상태가 곧 필터 없음이다.
-  const [transports, setTransports] = useState([])
-  const [authTypes, setAuthTypes] = useState([])
+  // 전송 방식·인증 방식은 관리자가 구분해서 볼 일이 없어 "원격(HTTP/SSE)/로컬(STDIO)" 하나로 퉁친다.
+  const [connectionFilter, setConnectionFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState(CATEGORY_ALL)
   const [sortKey, setSortKey] = useState(DEFAULT_SORT)
   const [editing, setEditing] = useState(null)
@@ -55,6 +74,7 @@ export default function McpPage() {
   const [detail, setDetail] = useState(null)
   const [renaming, setRenaming] = useState(null)
   const [assigning, setAssigning] = useState(null)
+  const [replacing, setReplacing] = useState(null)
   const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false)
 
   // 검색 → 필터 → 정렬
@@ -62,25 +82,23 @@ export default function McpPage() {
     const matched = entries.filter(
       (entry) =>
         matchesQuery(query, entry.name, entry.displayName, entry.tagline, entry.developerName) &&
-        (transports.length === 0 || transports.includes(entry.transport)) &&
-        (authTypes.length === 0 || authTypes.includes(entry.authType)) &&
+        (connectionFilter === 'all' || connectionTypeOf(entry) === connectionFilter) &&
         (categoryFilter === CATEGORY_ALL ||
           (categoryFilter === CATEGORY_UNCATEGORIZED
             ? !entry.categoryName
             : entry.categoryName === categoryFilter)),
     )
     return sortEntries(matched, sortKey)
-  }, [entries, query, transports, authTypes, categoryFilter, sortKey])
+  }, [entries, query, connectionFilter, categoryFilter, sortKey])
 
-  const filtersActive = transports.length > 0 || authTypes.length > 0 || categoryFilter !== CATEGORY_ALL
+  const filtersActive = connectionFilter !== 'all' || categoryFilter !== CATEGORY_ALL
 
   // 카테고리 탭 건수는 검색어·다른 필터와 무관하게 전체 목록 기준으로 고정한다.
   const { counts, allCount, uncategorizedCount } = useMemo(() => categoryCounts(entries), [entries])
 
   const clearNarrowing = () => {
     setQuery('')
-    setTransports([])
-    setAuthTypes([])
+    setConnectionFilter('all')
     setCategoryFilter(CATEGORY_ALL)
   }
 
@@ -124,6 +142,15 @@ export default function McpPage() {
     setAssigning(null)
     await reload()
     toast('카테고리를 지정했습니다.')
+  }
+
+  // 여기서 던진 에러는 교체 모달이 직접 표시하므로 잡지 않는다
+  const replaceBundle = async (file) => {
+    const label = replacing.displayName || replacing.name
+    await replaceMcpBundle(replacing.id, file)
+    setReplacing(null)
+    await reload()
+    toast(`'${label}'을 교체했습니다.`)
   }
 
   // 여기서 던진 에러는 업로드 모달이 직접 표시하므로 잡지 않는다
@@ -179,23 +206,11 @@ export default function McpPage() {
               onChange={setQuery}
               placeholder="이름 · 소개문 · 제공사 검색"
             />
-            <FilterMenu
-              groups={[
-                {
-                  key: 'transport',
-                  title: '전송 방식',
-                  options: ['HTTP', 'SSE', 'STDIO'],
-                  selected: transports,
-                  onChange: setTransports,
-                },
-                {
-                  key: 'authType',
-                  title: '인증 방식',
-                  options: ['OAUTH', 'NONE', 'API_KEY'],
-                  selected: authTypes,
-                  onChange: setAuthTypes,
-                },
-              ]}
+            <SortSelect
+              value={connectionFilter}
+              onChange={setConnectionFilter}
+              options={CONNECTION_OPTIONS}
+              label="연결 방식"
             />
             <SortSelect value={sortKey} onChange={setSortKey} options={SORT_OPTIONS} />
           </>
@@ -258,6 +273,7 @@ export default function McpPage() {
               onEdit={openEdit}
               onRenameDisplayName={setRenaming}
               onAssignCategory={setAssigning}
+              onReplace={setReplacing}
               onDelete={remove}
             />
           ))}
@@ -270,6 +286,10 @@ export default function McpPage() {
 
       {formOpen && <McpFormModal entry={editing} onClose={closeForm} onSubmit={submit} />}
 
+      {replacing && (
+        <McpReplaceModal entry={replacing} onClose={() => setReplacing(null)} onSubmit={replaceBundle} />
+      )}
+
       {renaming && (
         <McpDisplayNameModal
           entry={renaming}
@@ -279,7 +299,10 @@ export default function McpPage() {
       )}
 
       {assigning && (
-        <McpCategoryAssignModal
+        <CategoryAssignModal
+          title="카테고리 수정"
+          selectId="mcp-category"
+          listCategories={listMcpCategories}
           entry={assigning}
           onClose={() => setAssigning(null)}
           onSubmit={assignCategory}
@@ -287,7 +310,17 @@ export default function McpPage() {
       )}
 
       {manageCategoriesOpen && (
-        <McpCategoryManageModal
+        <CategoryManageModal
+          title="MCP 카테고리 관리"
+          entityLabel="MCP"
+          placeholder="새 카테고리명 (예: 협업/생산성)"
+          counts={counts}
+          api={{
+            list: listMcpCategories,
+            create: createMcpCategory,
+            rename: renameMcpCategory,
+            remove: deleteMcpCategory,
+          }}
           onClose={() => setManageCategoriesOpen(false)}
           onChange={async () => {
             await reloadCategories()

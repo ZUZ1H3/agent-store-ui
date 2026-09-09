@@ -40,6 +40,19 @@ export function uploadSkills(files, categoryId) {
   return request('/api/admin/skill', { method: 'POST', body })
 }
 
+/**
+ * 기존 스킬을 새 zip으로 교체한다. id로 대상을 지정하므로 zip 안 SKILL.md의 name이
+ * 달라도 스킬의 식별자(name)는 바뀌지 않는다.
+ *
+ * @param {number} id
+ * @param {File} file
+ */
+export function replaceSkill(id, file) {
+  const body = new FormData()
+  body.append('file', file)
+  return request(`/api/admin/skill/${id}`, { method: 'PUT', body })
+}
+
 export function deleteSkill(id) {
   return request(`/api/admin/skill/${id}`, { method: 'DELETE' })
 }

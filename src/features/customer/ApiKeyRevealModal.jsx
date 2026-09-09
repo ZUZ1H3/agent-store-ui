@@ -25,8 +25,7 @@ export default function ApiKeyRevealModal({ customerName, apiKey, onClose }) {
   return (
     <Modal title="API 키 발급됨" onClose={onClose} footer={<Button onClick={onClose}>확인</Button>}>
       <p>
-        <strong>{customerName}</strong>의 API 키입니다. 이 키는 지금만 보이고 다시 확인할 수 없으니,
-        복사해서 고객사의 <code>catalog.api-key</code> 설정에 바로 전달해주세요.
+        <strong>{customerName}</strong> API 키 발급 완료
       </p>
 
       <div className={s.keyRow}>

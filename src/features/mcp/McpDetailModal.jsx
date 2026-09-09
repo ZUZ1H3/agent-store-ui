@@ -52,14 +52,7 @@ export default function McpDetailModal({ entry, onClose, onEdit }) {
       title="세부 정보"
       onClose={onClose}
       wide
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            닫기
-          </Button>
-          {!isBundle && <Button onClick={() => onEdit(entry)}>수정</Button>}
-        </>
-      }
+      footer={!isBundle && <Button onClick={() => onEdit(entry)}>수정</Button>}
     >
       <DetailHero
         icon={

@@ -10,7 +10,9 @@ import {
   CardGridSkeleton,
   CATEGORY_ALL,
   CATEGORY_UNCATEGORIZED,
+  CategoryAssignModal,
   CategoryFilterBar,
+  CategoryManageModal,
   EmptyState,
   ErrorState,
   SearchInput,
@@ -18,12 +20,16 @@ import {
   useConfirm,
   useToast,
 } from '../../ui'
-import { deleteSkill, listSkills, updateSkillCategory, uploadSkills } from './api'
-import { listSkillCategories } from './categoryApi'
+import { deleteSkill, listSkills, replaceSkill, updateSkillCategory, uploadSkills } from './api'
+import {
+  createSkillCategory,
+  deleteSkillCategory,
+  listSkillCategories,
+  renameSkillCategory,
+} from './categoryApi'
 import SkillCard from './SkillCard'
-import SkillCategoryAssignModal from './SkillCategoryAssignModal'
-import SkillCategoryManageModal from './SkillCategoryManageModal'
 import SkillDetailModal from './SkillDetailModal'
+import SkillReplaceModal from './SkillReplaceModal'
 import SkillUploadModal from './SkillUploadModal'
 
 export default function SkillPage() {
@@ -37,6 +43,7 @@ export default function SkillPage() {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [detail, setDetail] = useState(null)
   const [assigning, setAssigning] = useState(null)
+  const [replacing, setReplacing] = useState(null)
   const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false)
 
   const visible = useMemo(() => {
@@ -68,6 +75,15 @@ export default function SkillPage() {
     await reload()
     if (result.successCount > 0) toast(`${result.successCount}개를 등록했습니다.`)
     return result
+  }
+
+  // 여기서 던진 에러는 교체 모달이 직접 표시하므로 잡지 않는다
+  const replace = async (file) => {
+    await replaceSkill(replacing.id, file)
+    const name = replacing.name
+    setReplacing(null)
+    await reload()
+    toast(`'${name}'을 교체했습니다.`)
   }
 
   // 여기서 던진 에러는 카테고리 지정 모달이 직접 표시하므로 잡지 않는다
@@ -170,18 +186,24 @@ export default function SkillPage() {
               entry={entry}
               onOpen={setDetail}
               onAssignCategory={setAssigning}
+              onReplace={setReplacing}
               onDelete={remove}
             />
           ))}
         </CardGrid>
       )}
 
-      {detail && (
-        <SkillDetailModal entry={detail} onClose={() => setDetail(null)} onDelete={remove} />
+      {detail && <SkillDetailModal entry={detail} onClose={() => setDetail(null)} />}
+
+      {replacing && (
+        <SkillReplaceModal entry={replacing} onClose={() => setReplacing(null)} onSubmit={replace} />
       )}
 
       {assigning && (
-        <SkillCategoryAssignModal
+        <CategoryAssignModal
+          title="카테고리 수정"
+          selectId="skill-category"
+          listCategories={listSkillCategories}
           entry={assigning}
           onClose={() => setAssigning(null)}
           onSubmit={assignCategory}
@@ -189,7 +211,17 @@ export default function SkillPage() {
       )}
 
       {manageCategoriesOpen && (
-        <SkillCategoryManageModal
+        <CategoryManageModal
+          title="스킬 카테고리 관리"
+          entityLabel="스킬"
+          placeholder="새 카테고리명 (예: 영업)"
+          counts={counts}
+          api={{
+            list: listSkillCategories,
+            create: createSkillCategory,
+            rename: renameSkillCategory,
+            remove: deleteSkillCategory,
+          }}
           onClose={() => setManageCategoriesOpen(false)}
           onChange={async () => {
             await reloadCategories()

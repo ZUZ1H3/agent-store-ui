@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, ErrorState, Field, FieldGrid, Modal } from '../../ui'
+import { Button, ErrorState, Field, FieldGrid, Modal, SortSelect } from '../../ui'
 import { blankToNull } from '../../lib/format'
 
 /**
@@ -69,14 +69,17 @@ export default function CustomerFormModal({ customer, onClose, onSubmit }) {
           full
           hint="차단하면 이 고객사의 카탈로그 조회/다운로드가 즉시 거부됩니다."
         >
-          <select
+          <SortSelect
             id="customer-active"
+            label="사용 여부"
+            fullWidth
             value={active ? 'true' : 'false'}
-            onChange={(e) => setActive(e.target.value === 'true')}
-          >
-            <option value="true">사용 중</option>
-            <option value="false">차단</option>
-          </select>
+            onChange={(value) => setActive(value === 'true')}
+            options={[
+              { key: 'true', label: '사용 중' },
+              { key: 'false', label: '차단' },
+            ]}
+          />
         </Field>
 
         <Field label="메모" htmlFor="customer-memo" full>

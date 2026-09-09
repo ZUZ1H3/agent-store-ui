@@ -1,3 +1,20 @@
 .trigger {
   composes: control from './Control.module.css';
 }
+
+/* 폼 필드 안에 넣을 때 네이티브 select처럼 한 줄을 다 채운다. Menu의 wrap은 기본이
+   inline-flex(auto 너비 = 내용 크기만큼만 차지)라, wrap 자체에 명시적으로 폭을
+   지정해야 안쪽 트리거의 width:100%도 그 폭을 기준으로 늘어난다. */
+.fullWrap {
+  width: 100%;
+}
+
+.full {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.trigger:disabled {
+  cursor: default;
+  opacity: 0.6;
+}

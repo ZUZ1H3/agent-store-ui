@@ -10,6 +10,7 @@ import {
   FieldRow,
   FieldSection,
   Modal,
+  SortSelect,
 } from '../../ui'
 import { discoverMcp } from './api'
 import { listMcpCategories } from './categoryApi'
@@ -38,6 +39,8 @@ export default function McpFormModal({ entry, onClose, onSubmit }) {
   const [discoverError, setDiscoverError] = useState(null)
 
   const setValue = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }))
+  // SortSelect는 이벤트가 아니라 값을 직접 넘겨준다(네이티브 select 대체용).
+  const setFieldValue = (key) => (value) => setForm((prev) => ({ ...prev, [key]: value }))
 
   // MCP 서버 URL만으로 채울 수 있는 항목을 자동으로 채운다. 실패해도 폼은 그대로 남아있어
   // 관리자가 나머지(혹은 전부)를 손으로 입력해 등록할 수 있다.
@@ -147,6 +150,7 @@ export default function McpFormModal({ entry, onClose, onSubmit }) {
                 form,
                 isEdit,
                 setValue,
+                setFieldValue,
                 pickIcon,
                 clearIcon,
                 discover,
@@ -165,7 +169,7 @@ export default function McpFormModal({ entry, onClose, onSubmit }) {
 /** 스키마로 표현되지 않는 특수 컨트롤(아이콘, 자동 조회)은 여기서 탈출구를 갖는다. */
 function renderControl(
   field,
-  { form, isEdit, setValue, pickIcon, clearIcon, discover, discovering, categories },
+  { form, isEdit, setValue, setFieldValue, pickIcon, clearIcon, discover, discovering, categories },
 ) {
   if (field.type === 'icon') {
     return (
@@ -202,36 +206,50 @@ function renderControl(
 
   if (field.type === 'select') {
     return (
-      <select {...common}>
-        {field.options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
+      <SortSelect
+        id={field.key}
+        label={field.label}
+        fullWidth
+        disabled={common.disabled}
+        value={form[field.key]}
+        onChange={setFieldValue(field.key)}
+        options={field.options.map((option) => ({ key: option, label: option }))}
+      />
     )
   }
 
   if (field.type === 'boolean') {
     return (
-      <select {...common}>
-        <option value="">미확인</option>
-        <option value="true">지원</option>
-        <option value="false">미지원</option>
-      </select>
+      <SortSelect
+        id={field.key}
+        label={field.label}
+        fullWidth
+        disabled={common.disabled}
+        value={form[field.key]}
+        onChange={setFieldValue(field.key)}
+        options={[
+          { key: '', label: '미확인' },
+          { key: 'true', label: '지원' },
+          { key: 'false', label: '미지원' },
+        ]}
+      />
     )
   }
 
   if (field.type === 'category-select') {
     return (
-      <select {...common}>
-        <option value="">기타</option>
-        {categories.map((category) => (
-          <option key={category.id} value={category.id}>
-            {category.name}
-          </option>
-        ))}
-      </select>
+      <SortSelect
+        id={field.key}
+        label={field.label}
+        fullWidth
+        disabled={common.disabled}
+        value={form[field.key]}
+        onChange={setFieldValue(field.key)}
+        options={[
+          { key: '', label: '기타' },
+          ...categories.map((category) => ({ key: String(category.id), label: category.name })),
+        ]}
+      />
     )
   }
 

@@ -56,6 +56,19 @@ export function uploadMcpBundles(files, categoryId) {
   return request(`${BASE}/bundle`, { method: 'POST', body })
 }
 
+/**
+ * 기존 STDIO 번들 항목을 새 zip으로 교체한다. id로 대상을 지정하므로 zip 안 manifest.json의
+ * name이 달라도 항목의 식별자(name)는 바뀌지 않는다.
+ *
+ * @param {number} id
+ * @param {File} file
+ */
+export function replaceMcpBundle(id, file) {
+  const body = new FormData()
+  body.append('file', file)
+  return request(`${BASE}/${id}/bundle`, { method: 'PUT', body })
+}
+
 export function mcpBundleDownloadUrl(name) {
   return `/api/catalog/${encodeURIComponent(name)}/download-bundle`
 }

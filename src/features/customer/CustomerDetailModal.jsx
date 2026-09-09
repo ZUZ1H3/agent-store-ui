@@ -21,7 +21,7 @@ import { ACTIVITY_LABELS } from './types'
  * @param {object} props
  * @param {import('./types').Customer} props.customer
  */
-export default function CustomerDetailModal({ customer, onClose, onEdit, onRegenerateKey }) {
+export default function CustomerDetailModal({ customer, onClose }) {
   // 목록과 같은 훅을 쓴다. loading/error/재시도가 따라오므로 여기서 다시 만들지 않는다.
   const fetchActivity = useCallback(() => listActivity(customer.id), [customer.id])
   const { data: activity, loading, error, reload } = useAsyncResource(fetchActivity, [])
@@ -32,15 +32,9 @@ export default function CustomerDetailModal({ customer, onClose, onEdit, onRegen
       onClose={onClose}
       wide
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            닫기
-          </Button>
-          <Button variant="secondary" onClick={() => onRegenerateKey(customer)}>
-            API 키 재발급
-          </Button>
-          <Button onClick={() => onEdit(customer)}>수정</Button>
-        </>
+        <Button variant="secondary" onClick={onClose}>
+          닫기
+        </Button>
       }
     >
       <DetailHero icon={<EntityIcon name={customer.name} size="lg" />} title={customer.name}>

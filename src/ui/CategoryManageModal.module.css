@@ -18,6 +18,9 @@
 }
 
 .name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-text);
 }
@@ -28,15 +31,38 @@
   font-size: var(--text-sm);
 }
 
-.actions {
-  display: flex;
-  gap: var(--space-2);
+/* 이름 옆 연필(수정), 행 오른쪽 끝 X(삭제) - 둘 다 아이콘 전용 버튼 */
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.iconButton:hover {
+  color: var(--color-text);
+  background: var(--color-fill-subtle);
+}
+
+.deleteButton:hover {
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg);
 }
 
 .addRow {
   display: flex;
   gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .input {

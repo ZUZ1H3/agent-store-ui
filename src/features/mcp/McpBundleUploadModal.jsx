@@ -14,6 +14,7 @@ import {
   Row,
   Rows,
   Section,
+  SortSelect,
 } from '../../ui'
 import { listMcpCategories } from './categoryApi'
 
@@ -25,7 +26,7 @@ import { listMcpCategories } from './categoryApi'
  * 어긋날 수 있다). 스킬 업로드 모달과 같은 구조.
  *
  * 카테고리는 여기서 고른 값 하나가 이번에 올리는 파일 전체에 똑같이 적용된다.
- * 항목별로 다르게 주고 싶으면 업로드 후 카드 메뉴의 "카테고리 지정"으로 바꾸면 된다.
+ * 항목별로 다르게 주고 싶으면 업로드 후 카드 메뉴의 "카테고리 수정"으로 바꾸면 된다.
  *
  * @param {object} props
  * @param {(files: File[], categoryId: number | null) => Promise<object>} props.onSubmit
@@ -97,18 +98,17 @@ export default function McpBundleUploadModal({ onClose, onSubmit }) {
 
       <FieldGrid>
         <Field label="카테고리" htmlFor="mcp-bundle-category" hint="선택하지 않으면 기타로 분류됩니다.">
-          <select
+          <SortSelect
             id="mcp-bundle-category"
+            label="카테고리"
+            fullWidth
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-          >
-            <option value="">기타</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryId}
+            options={[
+              { key: '', label: '기타' },
+              ...categories.map((category) => ({ key: String(category.id), label: category.name })),
+            ]}
+          />
         </Field>
       </FieldGrid>
 
@@ -124,7 +124,7 @@ export default function McpBundleUploadModal({ onClose, onSubmit }) {
       )}
 
       <Hint>
-        이미 같은 이름의 MCP가 있으면 파일이 교체됩니다. 일부 파일이 실패해도 나머지는 등록됩니다.
+        이미 같은 이름의 MCP가 있으면 등록되지 않습니다(카드 메뉴의 "교체"를 사용하세요).
       </Hint>
     </Modal>
   )

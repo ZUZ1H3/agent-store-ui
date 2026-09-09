@@ -14,9 +14,12 @@ const GAP = 4
  * @param {{ current: HTMLElement | null }} triggerRef
  * @param {{ current: HTMLElement | null }} popoverRef
  * @param {boolean} open
+ * @param {boolean} [matchWidth] 네이티브 select 대체용(SortSelect의 fullWidth)처럼 트리거
+ *   폭이 곧 필드 폭인 경우, 팝오버도 그 폭에 정확히 맞춘다. 카드 ⋮ 메뉴처럼 트리거가
+ *   좁고 팝오버는 그보다 넓어야 하는 경우엔 쓰지 않는다(항목 텍스트가 트리거보다 길 수 있어서).
  * @returns {React.CSSProperties | null} 계산 전에는 null
  */
-export function useAnchoredPosition(triggerRef, popoverRef, open) {
+export function useAnchoredPosition(triggerRef, popoverRef, open, matchWidth) {
   const [style, setStyle] = useState(null)
 
   const place = useCallback(() => {
@@ -30,11 +33,12 @@ export function useAnchoredPosition(triggerRef, popoverRef, open) {
     setStyle({
       position: 'fixed',
       right: Math.max(GAP, window.innerWidth - trigger.right),
+      ...(matchWidth ? { width: trigger.width } : null),
       ...(flipUp
         ? { bottom: window.innerHeight - trigger.top + GAP }
         : { top: trigger.bottom + GAP }),
     })
-  }, [triggerRef, popoverRef])
+  }, [triggerRef, popoverRef, matchWidth])
 
   useLayoutEffect(() => {
     if (!open) {

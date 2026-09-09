@@ -19,14 +19,18 @@ const ITEM_SELECTOR =
  *   ⋮ 대신 다른 트리거를 쓸 때. 받은 props를 그대로 넘겨야 aria와 초점 처리가 유지된다.
  *   (React 19에서는 ref도 일반 prop이라 함께 전달된다)
  * @param {boolean} [props.wide] 항목에 description이 붙어 넓은 자리가 필요할 때
+ * @param {string} [props.className] 바깥 wrap에 더할 클래스. wrap 기본값(inline-flex, 내용
+ *   크기만큼만 차지)을 덮어써야 하는 호출부(예: 폼 필드를 꽉 채우는 드롭다운)를 위한 탈출구
+ * @param {boolean} [props.matchTriggerWidth] 팝오버 폭을 트리거 폭에 정확히 맞춘다.
+ *   네이티브 select 대체용(SortSelect의 fullWidth)처럼 트리거 폭이 곧 필드 폭인 경우에만 쓴다.
  */
-export default function Menu({ label = '더 보기', trigger, wide, children }) {
+export default function Menu({ label = '더 보기', trigger, wide, className, matchTriggerWidth, children }) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef(null)
   const triggerRef = useRef(null)
   const popoverRef = useRef(null)
   const menuId = useId()
-  const position = useAnchoredPosition(triggerRef, popoverRef, open)
+  const position = useAnchoredPosition(triggerRef, popoverRef, open, matchTriggerWidth)
 
   const close = (returnFocus) => {
     setOpen(false)
@@ -87,7 +91,7 @@ export default function Menu({ label = '더 보기', trigger, wide, children }) 
   }
 
   return (
-    <div className={s.wrap} ref={wrapRef}>
+    <div className={[s.wrap, className].filter(Boolean).join(' ')} ref={wrapRef}>
       {trigger ? (
         // 글로 이름이 보이는 트리거는 aria-label을 붙이지 않는다(중복 이름이 된다)
         trigger(triggerProps)

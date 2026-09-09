@@ -9,11 +9,11 @@ import {
   ErrorState,
   Field,
   FieldGrid,
-  Hint,
   Modal,
   Row,
   Rows,
   Section,
+  SortSelect,
 } from '../../ui'
 import { listSkillCategories } from './categoryApi'
 
@@ -24,7 +24,7 @@ import { listSkillCategories } from './categoryApi'
  * 서버가 직접 뽑기 때문이다(관리자가 손으로 적으면 실제 파일 내용과 어긋날 수 있다).
  *
  * 카테고리는 여기서 고른 값 하나가 이번에 올리는 파일 전체에 똑같이 적용된다.
- * 항목별로 다르게 주고 싶으면 업로드 후 카드 메뉴의 "카테고리 지정"으로 바꾸면 된다.
+ * 항목별로 다르게 주고 싶으면 업로드 후 카드 메뉴의 "카테고리 수정"으로 바꾸면 된다.
  *
  * @param {object} props
  * @param {(files: File[], categoryId: number | null) => Promise<object>} props.onSubmit
@@ -96,18 +96,17 @@ export default function SkillUploadModal({ onClose, onSubmit }) {
 
       <FieldGrid>
         <Field label="카테고리" htmlFor="skill-category" hint="선택하지 않으면 기타로 분류됩니다.">
-          <select
+          <SortSelect
             id="skill-category"
+            label="카테고리"
+            fullWidth
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-          >
-            <option value="">기타</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryId}
+            options={[
+              { key: '', label: '기타' },
+              ...categories.map((category) => ({ key: String(category.id), label: category.name })),
+            ]}
+          />
         </Field>
       </FieldGrid>
 
@@ -121,10 +120,6 @@ export default function SkillUploadModal({ onClose, onSubmit }) {
           </Rows>
         </Section>
       )}
-
-      <Hint>
-        이미 같은 이름의 스킬이 있으면 파일이 교체됩니다. 일부 파일이 실패해도 나머지는 등록됩니다.
-      </Hint>
     </Modal>
   )
 }

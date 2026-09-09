@@ -1,43 +1,24 @@
 import { formatDateTime, formatSize } from '../../lib/format'
 import {
-  Button,
   Description,
   DetailHero,
   EntityIcon,
-  Hint,
   Modal,
   Row,
   Rows,
   Section,
 } from '../../ui'
-import { skillDownloadUrl } from './api'
 
 /**
  * 스킬 세부 정보. MCP와 달리 파일 자체가 본체라서 파일 정보(크기/해시/원본 파일명)를 함께 보여준다.
+ * 삭제·다운로드는 카드의 ⋮ 메뉴에도 있고 닫기는 Modal 헤더의 X로 이미 되므로 푸터를 두지 않는다.
  *
  * @param {object} props
  * @param {import('./api').Skill} props.entry
  */
-export default function SkillDetailModal({ entry, onClose, onDelete }) {
+export default function SkillDetailModal({ entry, onClose }) {
   return (
-    <Modal
-      title="스킬 세부 정보"
-      onClose={onClose}
-      wide
-      footer={
-        <>
-          <Button variant="danger" onClick={() => onDelete(entry)}>
-            삭제
-          </Button>
-          <Button variant="secondary" onClick={onClose}>
-            닫기
-          </Button>
-          <Button as="a" href={skillDownloadUrl(entry.name)}>
-            다운로드
-          </Button>
-        </>
-      }
-    >
+    <Modal title="스킬 세부 정보" onClose={onClose} wide>
       <DetailHero
         icon={<EntityIcon name={entry.name} size="lg" />}
         title={entry.name}
@@ -60,11 +41,6 @@ export default function SkillDetailModal({ entry, onClose, onDelete }) {
           <Row label="갱신 일시" value={formatDateTime(entry.updatedAt)} />
         </Rows>
       </Section>
-
-      <Hint>
-        이름과 설명은 zip 안 SKILL.md의 frontmatter에서 읽어온 값입니다. 내용을 바꾸려면 수정한 zip을
-        같은 이름으로 다시 업로드하세요.
-      </Hint>
     </Modal>
   )
 }

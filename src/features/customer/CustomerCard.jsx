@@ -22,7 +22,6 @@ export default function CustomerCard({ customer, onOpen, onEdit, onRegenerateKey
     <Card onOpen={() => onOpen(customer)} openLabel={`${customer.name} 세부 정보`}>
       <CardMenu>
         <Menu label={`${customer.name} 메뉴`}>
-          <MenuItem onClick={() => onOpen(customer)}>세부 정보</MenuItem>
           <MenuItem onClick={() => onEdit(customer)}>수정</MenuItem>
           <MenuItem onClick={() => onRegenerateKey(customer)}>API 키 재발급</MenuItem>
           <MenuSeparator />

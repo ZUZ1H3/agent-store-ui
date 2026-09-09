@@ -12,18 +12,28 @@ export const SORT_OPTIONS = [
 
 export const DEFAULT_SORT = 'updatedAt-desc'
 
+// 고객사(API 키)는 수정일 개념이 없고 등록일만 있다.
+export const CUSTOMER_SORT_OPTIONS = [
+  { key: 'regDate-desc', label: '최근 등록순' },
+  { key: 'name-asc', label: '이름순' },
+]
+
+export const DEFAULT_CUSTOMER_SORT = 'regDate-desc'
+
 // MCP는 표시 이름이 따로 있고 스킬은 name만 있다. 없으면 자연히 name으로 떨어진다.
 const nameOf = (entry) => entry.displayName || entry.name || ''
 
 const comparators = {
   name: (a, b) => nameOf(a).localeCompare(nameOf(b), 'ko'),
   updatedAt: (a, b) => String(a.updatedAt).localeCompare(String(b.updatedAt)),
+  regDate: (a, b) => String(a.regDate).localeCompare(String(b.regDate)),
 }
 
 /** 값이 없는 항목은 방향과 무관하게 항상 뒤로 보낸다 */
 const missing = {
   name: (entry) => !nameOf(entry),
   updatedAt: (entry) => !entry.updatedAt,
+  regDate: (entry) => !entry.regDate,
 }
 
 /**

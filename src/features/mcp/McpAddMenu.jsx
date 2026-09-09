@@ -20,7 +20,7 @@ export default function McpAddMenu({ onUrl, onBundle }) {
         </Button>
       )}
     >
-      <MenuItem description="이미 떠 있는 HTTP · SSE 서버를 주소로 연결합니다" onClick={onUrl}>
+      <MenuItem description="이미 떠 있는 HTTP 서버를 주소로 연결합니다" onClick={onUrl}>
         URL로 추가
       </MenuItem>
       <MenuSeparator />
